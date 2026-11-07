@@ -1,1 +1,110 @@
-# A3 Teoria da Computação e Compiladores
+# A3 - Teoria da Computação e Compiladores
+
+Transpilador da linguagem **baianol#** para JavaScript. O baianol# é uma linguagem de programação com vocabulário do baianês soteropolitano, e os programas transpilados executam no Node.js.
+
+## Índice
+
+- [Informações acadêmicas](#informações-acadêmicas)
+- [Integrantes](#integrantes)
+- [O que a ementa pede](#o-que-a-ementa-pede)
+- [Exemplo](#exemplo)
+- [A linguagem](#a-linguagem)
+- [Uso](#uso)
+- [Status](#status)
+
+## Informações acadêmicas
+
+- **Faculdade:** UNIFACS - Universidade Salvador
+- **Curso:** *Ciência da Computação*
+- **Disciplina:** Teoria da Computação e Compiladores
+- **Orientador:** Wellington Lacerda
+- **Semestre:** 2026.2
+- **Entrega:** 02/12/2026
+
+## Integrantes
+
+- Edioelson Júnior A. B. Teixeira - 1272318423
+- *a definir*
+- *a definir*
+
+As tarefas de cada integrante ficam registradas nas [issues](https://github.com/edd-araujo/a3-teoria-computacao-compiladores/issues) e no relatório.
+
+## O que a ementa pede
+
+- Um transpilador de baianol# para JavaScript, escrito em JavaScript, para que os programas executem no Node.js.
+- Lexemas extraídos do [Dicionário Baianês](https://acarajeedeliciasdabahia.com.br/dicionario-baianes/), com um uso próprio na gramática, escolhido pela equipe.
+- Gramática compatível com o JavaScript e que obedeça ao dialeto soteropolitano.
+- Um subdialeto para JSON.
+- Relatório com os integrantes e o líder, as tarefas de cada um, a descrição do transpilador, os lexemas e as regras gramaticais, mais 3 programas em baianol# com as transpilações em JavaScript.
+
+## Exemplo
+
+```
+por vida nome = quesito("Qual seu nome?");
+se amostrar("Colé,", nome);
+
+armengue fatorial(n) {
+  se ligue (n <= 1) {
+    receba 1;
+  } aonde {
+    receba n * fatorial(n - 1);
+  }
+}
+
+arrodear (bahêa i = 0; i < 5; i++) {
+  se ligue (i == 3) { abrir o gás; }
+  se amostrar(i, fatorial(i));
+}
+```
+
+## A linguagem
+
+- A estrutura é a do JavaScript: blocos entre `{ }`, comandos terminados em `;` e os mesmos operadores, com a mesma precedência.
+- O dialeto soteropolitano aparece nos lexemas, todos tirados do [Dicionário Baianês](https://acarajeedeliciasdabahia.com.br/dicionario-baianes/) e escolhidos pelo significado (ex.: `rame-rame`, "coisa repetitiva", vira o `while`).
+- As palavras-chave do JavaScript (`if`, `function`, `let` etc.) não são aceitas no código-fonte.
+- O subdialeto JSON escreve objetos e listas com a pontuação do JSON, trocando `true`, `false` e `null` por `rebocado`, `culhuda` e `vazio`. Serve dentro dos programas e sozinho em arquivos `.bnl.json`.
+
+
+| baianol#                                | JavaScript                         |
+| --------------------------------------- | ---------------------------------- |
+| `se ligue` / `aonde` / `aonde se ligue` | `if` / `else` / `else if`          |
+| `rame-rame` / `arrodear`                | `while` / `for`                    |
+| `abrir o gás` / `deu revertério`        | `break` / `continue`               |
+| `armengue` / `receba`                   | `function` / `return`              |
+| `bahêa` / `por vida`                    | `let` / `const`                    |
+| `se amostrar` / `quesito`               | `console.log` / leitura do usuário |
+| `rebocado` / `culhuda` / `vazio`        | `true` / `false` / `null`          |
+
+
+## Uso
+
+> O transpilador ainda está em desenvolvimento. Os comandos abaixo descrevem o uso planejado.
+
+Requer o [Node.js](https://nodejs.org/). O transpilador não tem dependências externas.
+
+```sh
+# Gera programa.js a partir de programa.bnl
+node baianol.js programa.bnl
+
+# Gera e executa no Node.js
+node baianol.js programa.bnl --rodar
+
+# Converte um arquivo do subdialeto JSON em dados.json
+node baianol.js dados.bnl.json
+```
+
+Os erros saem em baianês, com linha e coluna:
+
+```
+Vixe! Linha 3, coluna 7: esperava ";"
+```
+
+## Status
+
+- [x] Especificação da linguagem, lexemas e gramática
+- [ ] Analisador léxico
+- [ ] Analisador sintático e AST
+- [ ] Gerador de código JavaScript
+- [ ] Subdialeto JSON (`.bnl.json`)
+- [ ] 3 programas de demonstração
+- [ ] Relatório
