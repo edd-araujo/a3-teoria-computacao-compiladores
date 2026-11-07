@@ -1,0 +1,34 @@
+{
+  "name": "a3-teoria-computacao-compiladores",
+  "version": "0.1.0",
+  "description": "Transpilador da linguagem **baianol#** para JavaScript. O baianol# é uma linguagem de programação com vocabulário do baianês soteropolitano, e os programas transpilados executam no Node.js.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/edd-araujo/a3-teoria-computacao-compiladores.git"
+  },
+  "keywords": [],
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/edd-araujo/a3-teoria-computacao-compiladores/issues"
+  },
+  "homepage": "https://github.com/edd-araujo/a3-teoria-computacao-compiladores#readme",
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.14.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.9.10"
+  }
+}
