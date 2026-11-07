@@ -15,7 +15,7 @@ Transpilador da linguagem **baianol#** para JavaScript. O baianol# é uma lingua
 ## Informações acadêmicas
 
 - **Faculdade:** UNIFACS - Universidade Salvador
-- **Curso:** *Ciência da Computação*
+- **Curso:** _Ciência da Computação_
 - **Disciplina:** Teoria da Computação e Compiladores
 - **Orientador:** Wellington Lacerda
 - **Semestre:** 2026.2
@@ -24,8 +24,8 @@ Transpilador da linguagem **baianol#** para JavaScript. O baianol# é uma lingua
 ## Integrantes
 
 - Edioelson Júnior A. B. Teixeira - 1272318423
-- *a definir*
-- *a definir*
+- _a definir_
+- _a definir_
 
 As tarefas de cada integrante ficam registradas nas [issues](https://github.com/edd-araujo/a3-teoria-computacao-compiladores/issues) e no relatório.
 
@@ -64,7 +64,6 @@ arrodear (bahêa i = 0; i < 5; i++) {
 - As palavras-chave do JavaScript (`if`, `function`, `let` etc.) não são aceitas no código-fonte.
 - O subdialeto JSON escreve objetos e listas com a pontuação do JSON, trocando `true`, `false` e `null` por `rebocado`, `culhuda` e `vazio`. Serve dentro dos programas e sozinho em arquivos `.bnl.json`.
 
-
 | baianol#                                | JavaScript                         |
 | --------------------------------------- | ---------------------------------- |
 | `se ligue` / `aonde` / `aonde se ligue` | `if` / `else` / `else if`          |
@@ -74,7 +73,6 @@ arrodear (bahêa i = 0; i < 5; i++) {
 | `bahêa` / `por vida`                    | `let` / `const`                    |
 | `se amostrar` / `quesito`               | `console.log` / leitura do usuário |
 | `rebocado` / `culhuda` / `vazio`        | `true` / `false` / `null`          |
-
 
 ## Uso
 
