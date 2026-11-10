@@ -24,8 +24,7 @@ Transpilador da linguagem **baianol#** para JavaScript. O baianol# é uma lingua
 ## Integrantes
 
 - Edioelson Júnior A. B. Teixeira - 1272318423
-- Jorge Eduardo P. O. Filho -
- 12724126154
+- Jorge Eduardo P. O. Filho - 12724126154
 - João Paulo Souza Fontes - 12724113272
 - _a definir_
 
