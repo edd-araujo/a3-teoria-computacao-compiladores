@@ -10,5 +10,5 @@ A ementa pede que "a gramática da linguagem deve obedecer ao dialeto soteropoli
 
 ## Consequências
 
-- Para o baianol# não virar "JavaScript com algumas palavras trocadas", as palavras-chave do próprio JavaScript (`if`, `function` etc.) não são aceitas no código-fonte.
+- Para o baianol# não virar "JavaScript com algumas palavras trocadas", as palavras reservadas do JavaScript (`if`, `function` etc.) não são aceitas em nenhum lugar do código-fonte.
 - Se o professor entender "obedecer ao dialeto" como estrutura de frase, esta é a decisão a reabrir.

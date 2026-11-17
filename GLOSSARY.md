@@ -17,12 +17,16 @@ Palavra ou expressão do Dicionário Baianês adotada como palavra-chave do baia
 _Evite_: palavra reservada, keyword (fora de trechos de código)
 
 **Grafia oficial**:
-A única forma escrita aceita de um lexema: o título do verbete em minúsculas, com os acentos e sem `!` ou `?` (ex.: "Se ligue!" → `se ligue`).
+A única forma escrita aceita de um lexema: o título do verbete em minúsculas, sem acentos, sem `!` ou `?` e com espaços e hífens trocados por `_` (ex.: "Abrir o Gás" → `abrir_o_gas`).
 _Evite_: variante, forma alternativa
 
 **Expressão-chave**:
-Lexema com mais de uma palavra (ex.: "Se liga"), reconhecido como uma unidade só.
+Lexema que vem de um verbete com mais de uma palavra, escrito como uma palavra só, com as partes ligadas por `_` (ex.: "Se ligue!" → `se_ligue`, "Rame-rame" → `rame_rame`).
 _Evite_: frase, palavra composta
+
+**Palavra reservada do JavaScript**:
+Palavra que o JavaScript reserva para a própria linguagem ou proíbe como nome (ex.: `if`, `let`, `true`, `eval`). Não é aceita em nenhum lugar do código-fonte do baianol#.
+_Evite_: palavra-chave do JavaScript, keyword
 
 **Subdialeto JSON**:
 A sintaxe de dados do baianol# para objetos e listas, usada tanto dentro de programas quanto sozinha num arquivo de dados que vira JSON padrão.

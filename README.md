@@ -41,38 +41,39 @@ As tarefas de cada integrante ficam registradas nas [issues](https://github.com/
 ## Exemplo
 
 ```
-por vida nome = quesito("Qual seu nome?");
-se amostrar("Colé,", nome);
+por_vida nome = quesito("Qual seu nome? ");
+se_amostrar("Colé,", nome);
 
 armengue fatorial(n) {
-  se ligue (n <= 1) {
+  se_ligue (n <= 1) {
     receba 1;
   } aonde {
     receba n * fatorial(n - 1);
   }
 }
 
-arrodear (bahêa i = 0; i < 5; i++) {
-  se ligue (i == 3) { abrir o gás; }
-  se amostrar(i, fatorial(i));
+arrodear (bahea i = 0; i < 5; i++) {
+  se_ligue (i == 3) { abrir_o_gas; }
+  se_amostrar(i, fatorial(i));
 }
 ```
 
 ## A linguagem
 
 - A estrutura é a do JavaScript: blocos entre `{ }`, comandos terminados em `;` e os mesmos operadores, com a mesma precedência.
-- O dialeto soteropolitano aparece nos lexemas, todos tirados do [Dicionário Baianês](https://acarajeedeliciasdabahia.com.br/dicionario-baianes/) e escolhidos pelo significado (ex.: `rame-rame`, "coisa repetitiva", vira o `while`).
-- As palavras-chave do JavaScript (`if`, `function`, `let` etc.) não são aceitas no código-fonte.
+- O dialeto soteropolitano aparece nos lexemas, todos tirados do [Dicionário Baianês](https://acarajeedeliciasdabahia.com.br/dicionario-baianes/) e escolhidos pelo significado (ex.: `rame_rame`, de "Rame-rame", "coisa repetitiva", vira o `while`).
+- Os lexemas são escritos em minúsculas, sem acentos e com `_` no lugar dos espaços e hífens (ex.: "Abrir o Gás" → `abrir_o_gas`).
+- As palavras reservadas do JavaScript (`if`, `function`, `let` etc.) não são aceitas no código-fonte.
 - O subdialeto JSON escreve objetos e listas com a pontuação do JSON, trocando `true`, `false` e `null` por `rebocado`, `culhuda` e `vazio`. Serve dentro dos programas e sozinho em arquivos `.bnl.json`.
 
 | baianol#                                | JavaScript                         |
 | --------------------------------------- | ---------------------------------- |
-| `se ligue` / `aonde` / `aonde se ligue` | `if` / `else` / `else if`          |
-| `rame-rame` / `arrodear`                | `while` / `for`                    |
-| `abrir o gás` / `deu revertério`        | `break` / `continue`               |
+| `se_ligue` / `aonde` / `aonde se_ligue` | `if` / `else` / `else if`          |
+| `rame_rame` / `arrodear`                | `while` / `for`                    |
+| `abrir_o_gas` / `deu_reverterio`        | `break` / `continue`               |
 | `armengue` / `receba`                   | `function` / `return`              |
-| `bahêa` / `por vida`                    | `let` / `const`                    |
-| `se amostrar` / `quesito`               | `console.log` / leitura do usuário |
+| `bahea` / `por_vida`                    | `let` / `const`                    |
+| `se_amostrar` / `quesito`               | `console.log` / leitura do usuário |
 | `rebocado` / `culhuda` / `vazio`        | `true` / `false` / `null`          |
 
 ## Uso
@@ -92,7 +93,7 @@ node baianol.js programa.bnl --rodar
 node baianol.js dados.bnl.json
 ```
 
-Os erros saem em baianês, com linha e coluna:
+Os erros saem em português, com o prefixo `Vixe!`, linha e coluna:
 
 ```
 Vixe! Linha 3, coluna 7: esperava ";"

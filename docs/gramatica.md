@@ -15,11 +15,9 @@ Regras gramaticais do baianol# em EBNF, seguindo as decisões de [`docs/especifi
 | `( A )`         | agrupamento                   |
 | `(* ... *)`     | comentário                    |
 
-Nos terminais, um espaço dentro de uma expressão-chave (ex.: `"se ligue"`) é exatamente um caractere de espaço.
-
 ## Gramática léxica
 
-O analisador léxico lê o texto da esquerda para a direita e, em cada posição, ignora espaços e comentários e reconhece o token mais longo possível. Quando um lexema e um nome casam com o mesmo trecho, vale o lexema.
+O analisador léxico lê o texto da esquerda para a direita e, em cada posição, ignora espaços e comentários e reconhece o token mais longo possível. Uma palavra (letras, dígitos, `_` e `$`) é lida inteira: se for igual a um lexema, é o lexema; senão, é um nome.
 
 ```ebnf
 (* Espaços e comentários: ignorados entre tokens *)
@@ -28,28 +26,33 @@ Comentário       = "//" { qualquer caractere exceto "\n" }
                  | "/*" { qualquer caractere } "*/" ;
 
 (* Lexemas, na grafia oficial *)
-Lexema           = "se ligue" | "aonde" | "rame-rame" | "arrodear"
-                 | "abrir o gás" | "deu revertério" | "armengue" | "receba"
-                 | "bahêa" | "por vida" | "se amostrar" | "quesito"
+Lexema           = "se_ligue" | "aonde" | "rame_rame" | "arrodear"
+                 | "abrir_o_gas" | "deu_reverterio" | "armengue" | "receba"
+                 | "bahea" | "por_vida" | "se_amostrar" | "quesito"
                  | "rebocado" | "culhuda" | "vazio" ;
 
 (* Nomes *)
 Identificador    = InícioNome { InícioNome | Dígito } ;
 InícioNome       = "a" | ... | "z" | "A" | ... | "Z" | "_" | "$" ;
-Dígito           = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+Dígito           = "0" | DígitoNãoZero ;
+DígitoNãoZero    = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
 
 (* Literais *)
-Número           = Dígito { Dígito } [ "." Dígito { Dígito } ] ;
+Número           = Inteiro [ "." Dígito { Dígito } ] [ Expoente ] ;
+Inteiro          = "0" | DígitoNãoZero { Dígito } ;
+Expoente         = ( "e" | "E" ) [ "+" | "-" ] Dígito { Dígito } ;
 String           = StringDupla | StringSimples ;
 StringDupla      = '"' { CaractereDuplo | Escape } '"' ;
 StringSimples    = "'" { CaractereSimples | Escape } "'" ;
 CaractereDuplo   = qualquer caractere exceto '"', "\" e "\n" ;
 CaractereSimples = qualquer caractere exceto "'", "\" e "\n" ;
-Escape           = "\" ( '"' | "'" | "\" | "n" | "t" ) ;
+Escape           = "\" ( '"' | "'" | "\" | "/" | "b" | "f" | "n" | "r" | "t"
+                       | "u" Hexa Hexa Hexa Hexa ) ;
+Hexa             = Dígito | "a" | ... | "f" | "A" | ... | "F" ;
 
 (* Operadores e pontuação *)
 Operador         = "+" | "-" | "*" | "/" | "%"
-                 | "==" | "!=" | "<" | ">" | "<=" | ">="
+                 | "==" | "!=" | "===" | "!==" | "<" | ">" | "<=" | ">="
                  | "&&" | "||" | "!"
                  | "=" | "+=" | "-=" | "*=" | "/=" | "%="
                  | "++" | "--" ;
@@ -58,11 +61,15 @@ Pontuação        = "(" | ")" | "{" | "}" | "[" | "]" | ";" | "," | ":" | "." ;
 
 Restrições que a EBNF não mostra:
 
-- **Lexemas de uma palavra** (`aonde`, `arrodear`, `armengue`, `receba`, `quesito`, `rebocado`, `culhuda`, `vazio`) não podem ser usados como nomes.
-- **Palavras de dentro de expressões-chave** podem ser nomes. Por exemplo, `se` é um nome válido; `se ligue` é sempre o lexema.
-- **Palavras reservadas do JavaScript** (`if`, `function`, `let`, `class` etc.) são erro de transpilação, seja como comando, seja como nome.
+- **Lexemas** não podem ser usados como nomes.
+- **Partes de expressões-chave** podem ser nomes. Por exemplo, `se` e `vida` são nomes válidos; `se_ligue` e `por_vida` são sempre lexemas.
+- **Grafia do dicionário:** um lexema escrito com acentos ou espaços (`bahêa`, `se ligue`, `abrir o gás`) é erro, e a mensagem mostra a grafia oficial. `rame-rame` com hífen é a subtração `rame - rame`, não um erro de grafia.
+- **Outra caixa:** um nome igual a um lexema quando se ignora maiúsculas e minúsculas (`Bahea`, `SE_LIGUE`) é erro, e a mensagem mostra a grafia oficial.
+- **Palavras reservadas do JavaScript** (lista em [`docs/especificacao.md`](especificacao.md#nomes-identificadores)) são erro de transpilação em qualquer lugar: como comando, como nome ou depois de `.`.
 - **Prefixo `__baianol_`:** nomes que começam com ele são reservados ao transpilador e são erro de transpilação.
-- **Caracteres fora do ASCII** só aparecem dentro de lexemas, strings e comentários.
+- **Zero à esquerda:** um número não pode começar com `0` seguido de outro dígito (`007` é erro).
+- **Caracteres fora do ASCII** só aparecem dentro de strings e comentários.
+- **Linhas e colunas** começam em 1, e `\r\n` conta como uma quebra de linha só.
 
 ## Gramática sintática
 
@@ -77,25 +84,25 @@ Comando          = Declaração ";"
                  | Se
                  | RameRame
                  | Arrodear
-                 | "abrir o gás" ";"
-                 | "deu revertério" ";"
+                 | "abrir_o_gas" ";"
+                 | "deu_reverterio" ";"
                  | "receba" [ Expressão ] ";"
-                 | "se amostrar" "(" [ Argumentos ] ")" ";"
+                 | "se_amostrar" "(" [ Argumentos ] ")" ";"
                  | Bloco
                  | Expressão ";" ;               (* não pode começar com "{" *)
 
 Bloco            = "{" { Comando } "}" ;
 
-Declaração       = "bahêa" Identificador [ "=" Expressão ]
-                 | "por vida" Identificador "=" Expressão ;
+Declaração       = "bahea" Identificador [ "=" Expressão ]
+                 | "por_vida" Identificador "=" Expressão ;
 
 Função           = "armengue" Identificador "(" [ Parâmetros ] ")" Bloco ;
 Parâmetros       = Identificador { "," Identificador } ;
 
-Se               = "se ligue" "(" Expressão ")" Bloco
-                   [ "aonde" ( Bloco | Se ) ] ;  (* "aonde se ligue" = else if *)
+Se               = "se_ligue" "(" Expressão ")" Bloco
+                   [ "aonde" ( Bloco | Se ) ] ;  (* "aonde se_ligue" = else if *)
 
-RameRame         = "rame-rame" "(" Expressão ")" Bloco ;
+RameRame         = "rame_rame" "(" Expressão ")" Bloco ;
 
 Arrodear         = "arrodear" "(" [ Declaração | Expressão ] ";"
                                   [ Expressão ] ";"
@@ -107,7 +114,7 @@ Atribuição       = OuLógico [ OpAtribuição Atribuição ] ;
 OpAtribuição     = "=" | "+=" | "-=" | "*=" | "/=" | "%=" ;
 OuLógico         = ELógico { "||" ELógico } ;
 ELógico          = Igualdade { "&&" Igualdade } ;
-Igualdade        = Relacional { ( "==" | "!=" ) Relacional } ;
+Igualdade        = Relacional { ( "==" | "!=" | "===" | "!==" ) Relacional } ;
 Relacional       = Aditiva { ( "<" | ">" | "<=" | ">=" ) Aditiva } ;
 Aditiva          = Multiplicativa { ( "+" | "-" ) Multiplicativa } ;
 Multiplicativa   = Unária { ( "*" | "/" | "%" ) Unária } ;
@@ -134,17 +141,18 @@ Objeto           = "{" [ Par { "," Par } ] "}" ;
 Par              = StringDupla ":" Expressão ;
 ```
 
-Restrições que a EBNF não mostra (verificadas depois da análise sintática):
+Restrições que a EBNF não mostra (verificadas depois da análise sintática). Com elas, todo programa aceito gera JavaScript que carrega sem erro de sintaxe no modo estrito:
 
 - **Alvo de atribuição e de `++`/`--`:** tem que ser um nome, um índice (`lista[0]`) ou um membro (`obj.nome`). `1 = x;` é erro.
-- **Constantes:** um nome declarado com `por vida` não pode receber atribuição.
+- **Constantes:** um nome declarado com `por_vida` não pode receber atribuição.
+- **Declaração repetida:** um nome não pode ser declarado duas vezes no mesmo escopo (o mesmo bloco ou o corpo do mesmo `armengue`), seja com `bahea`, `por_vida` ou `armengue`. Os parâmetros de um `armengue` contam como declarados no corpo dele e não podem se repetir (`armengue f(a, a)` é erro). Declarar de novo num bloco interno vale.
 - **`receba`:** só vale dentro de um `armengue`.
-- **`abrir o gás` e `deu revertério`:** só valem dentro de `rame-rame` ou `arrodear`.
+- **`abrir_o_gas` e `deu_reverterio`:** só valem dentro de um `rame_rame` ou `arrodear` do mesmo `armengue`. Uma repetição de fora não conta dentro de um `armengue` declarado nela.
 - **`{` no início de comando:** sempre abre um bloco, como no JavaScript. Um objeto solto como comando precisa de parênteses: `({"a": 1});`.
 
 ## Gramática do arquivo `.bnl.json`
 
-Um arquivo do subdialeto JSON contém um único valor. É a gramática do JSON padrão com os literais trocados por lexemas. Só valores fixos são aceitos (sem nomes, operações nem chamadas) e não há comentários.
+Um arquivo do subdialeto JSON contém um único valor. É a gramática do JSON padrão com os literais trocados por lexemas: qualquer JSON válido, com `true`, `false` e `null` trocados por `rebocado`, `culhuda` e `vazio`, é um arquivo válido. Só valores fixos são aceitos (sem nomes, operações nem chamadas) e não há comentários.
 
 ```ebnf
 ArquivoJSON      = ValorJSON ;
@@ -162,30 +170,31 @@ ListaJSON        = "[" [ ValorJSON { "," ValorJSON } ] "]" ;
 
 | baianol#                                                        | JavaScript gerado                                                     |
 | --------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `bahêa x = 1;`                                                  | `let x = 1;`                                                          |
-| `por vida y = 2;`                                               | `const y = 2;`                                                        |
-| `se ligue (c) { ... } aonde se ligue (d) { ... } aonde { ... }` | `if (c) { ... } else if (d) { ... } else { ... }`                     |
-| `rame-rame (c) { ... }`                                         | `while (c) { ... }`                                                   |
-| `arrodear (bahêa i = 0; i < n; i++) { ... }`                    | `for (let i = 0; i < n; i++) { ... }`                                 |
-| `abrir o gás;` / `deu revertério;`                              | `break;` / `continue;`                                                |
+| início do programa                                              | `"use strict";`                                                       |
+| `bahea x = 1;`                                                  | `let x = 1;`                                                          |
+| `por_vida y = 2;`                                               | `const y = 2;`                                                        |
+| `se_ligue (c) { ... } aonde se_ligue (d) { ... } aonde { ... }` | `if (c) { ... } else if (d) { ... } else { ... }`                     |
+| `rame_rame (c) { ... }`                                         | `while (c) { ... }`                                                   |
+| `arrodear (bahea i = 0; i < n; i++) { ... }`                    | `for (let i = 0; i < n; i++) { ... }`                                 |
+| `abrir_o_gas;` / `deu_reverterio;`                              | `break;` / `continue;`                                                |
 | `armengue f(a, b) { receba a + b; }`                            | `function f(a, b) { return a + b; }`                                  |
-| `se amostrar("x =", x);`                                        | `console.log("x =", x);`                                              |
-| `quesito("Nome?")`                                              | chamada da função auxiliar de leitura síncrona (prefixo `__baianol_`) |
+| `se_amostrar("x =", x);`                                        | `console.log("x =", x);`                                              |
+| `quesito("Nome? ")`                                             | chamada da função auxiliar de leitura síncrona (prefixo `__baianol_`) |
 | `rebocado` / `culhuda` / `vazio`                                | `true` / `false` / `null`                                             |
 | expressões, listas e objetos                                    | o mesmo texto, com os lexemas trocados                                |
 
 ## Exemplo de derivação
 
-O comando `se ligue (x > 1) { se amostrar(x); }` se deriva assim:
+O comando `se_ligue (x > 1) { se_amostrar(x); }` se deriva assim:
 
 ```
 Comando
 → Se
-→ "se ligue" "(" Expressão ")" Bloco
-→ "se ligue" "(" Relacional ")" Bloco                    (Atribuição → … → Relacional)
-→ "se ligue" "(" Aditiva ">" Aditiva ")" Bloco
-→ "se ligue" "(" Identificador ">" Número ")" Bloco      (Aditiva → … → Primária)
-→ "se ligue" "(" "x" ">" "1" ")" "{" Comando "}"
-→ "se ligue" "(" "x" ">" "1" ")" "{" "se amostrar" "(" Argumentos ")" ";" "}"
-→ "se ligue" "(" "x" ">" "1" ")" "{" "se amostrar" "(" "x" ")" ";" "}"
+→ "se_ligue" "(" Expressão ")" Bloco
+→ "se_ligue" "(" Relacional ")" Bloco                    (Atribuição → … → Relacional)
+→ "se_ligue" "(" Aditiva ">" Aditiva ")" Bloco
+→ "se_ligue" "(" Identificador ">" Número ")" Bloco      (Aditiva → … → Primária)
+→ "se_ligue" "(" "x" ">" "1" ")" "{" Comando "}"
+→ "se_ligue" "(" "x" ">" "1" ")" "{" "se_amostrar" "(" Argumentos ")" ";" "}"
+→ "se_ligue" "(" "x" ">" "1" ")" "{" "se_amostrar" "(" "x" ")" ";" "}"
 ```

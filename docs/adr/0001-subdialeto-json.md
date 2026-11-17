@@ -1,6 +1,6 @@
 # Subdialeto JSON: uma sintaxe de dados usada dentro e fora dos programas
 
-A ementa exige que o baianol# tenha "um subdialeto para JSON", sem dizer o que isso significa. Decidimos que o subdialeto JSON é uma única sintaxe de literais de objetos e listas, que serve em dois lugares: dentro de programas baianol# (vira objetos e arrays do JavaScript) e sozinha em arquivos de dados `.bnl.json` (vira um arquivo `.json` padrão). A sintaxe mantém a pontuação do JSON (`{ } [ ] : ,` e strings entre aspas duplas) e troca só `true`, `false` e `null` por lexemas do Dicionário Baianês. Assim, um único trecho da gramática atende às duas leituras plausíveis da ementa, e os dados continuam reconhecíveis como JSON.
+A ementa exige que o baianol# tenha "um subdialeto para JSON", sem dizer o que isso significa. Decidimos que o subdialeto JSON é uma única sintaxe de literais de objetos e listas, que serve em dois lugares: dentro de programas baianol# (vira objetos e arrays do JavaScript) e sozinha em arquivos de dados `.bnl.json` (vira um arquivo `.json` padrão). A sintaxe mantém a pontuação do JSON (`{ } [ ] : ,` e strings entre aspas duplas) e troca só `true`, `false` e `null` por lexemas do Dicionário Baianês. Assim, uma única sintaxe atende às duas leituras plausíveis da ementa (com a restrição de só aceitar valores fixos no arquivo de dados), e os dados continuam reconhecíveis como JSON.
 
 ## Opções consideradas
 
