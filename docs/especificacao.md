@@ -15,7 +15,7 @@ O baianol# cobre um subconjunto do JavaScript:
 - escrita na tela (`se_amostrar`) e leitura do usuário (`quesito`);
 - listas e objetos, escritos no subdialeto JSON.
 
-Ficam de fora: classes, `async`/`await`, módulos, exceções, funções anônimas, arrow functions, `for...of`/`for...in`, `switch`, `do...while`, template strings e os operadores `?:` (ternário), `**`, `??`, `?.` e bit a bit (`& | ^ ~ << >> >>>`).
+Ficam de fora: classes, `async`/`await`, módulos, exceções, funções anônimas, arrow functions, `for...of`/`for...in`, `switch`, `do...while`, template strings, o `+` unário, `++`/`--` antes do nome (só existem depois: `i++`) e os operadores `?:` (ternário), `**`, `??`, `?.` e bit a bit (`& | ^ ~ << >> >>>`).
 
 ## Biblioteca padrão
 
@@ -59,11 +59,12 @@ Veja o [ADR 0003](adr/0003-lexemas-em-snake-case-sem-acentos.md).
   - as do modo estrito: `implements interface let package private protected public static yield`, mais `await`;
   - os nomes que o modo estrito ou um `let` no início do programa não deixam declarar: `eval arguments undefined NaN Infinity`.
 - Nomes que começam com `__baianol_` são reservados ao transpilador (é o prefixo da função auxiliar de `quesito` no JavaScript gerado) e também são erro de transpilação.
+- `console` e `process` são usados pelo JavaScript gerado (`se_amostrar` vira `console.log`, e a função auxiliar de `quesito` lê a entrada pelo `process`). Eles podem ser usados (`console.log(x)`), mas declarar um deles (com `bahea`, `por_vida`, `armengue` ou como parâmetro) ou atribuir a ele é erro de transpilação. Sem essa regra, `bahea console = 1;` quebraria todo `se_amostrar` do programa.
 
 ## Números, strings e comentários
 
 - Números inteiros e decimais, com expoente opcional, como no JSON: `42`, `3.14`, `1e3`, `2.5E-4`. Não há zero à esquerda (`007` é erro), nem ponto sem dígito dos dois lados (`.5` e `5.`).
-- Strings entre aspas duplas (`"..."`) ou simples (`'...'`). Não há template strings.
+- Strings entre aspas duplas (`"..."`) ou simples (`'...'`), sem quebra de linha (`\n` ou `\r`) dentro. Não há template strings.
 - Escapes de string: os do JSON (`\" \\ \/ \b \f \n \r \t \uXXXX`) e `\'`.
 - Comentários de linha (`//`) e de bloco (`/* */`), como no JavaScript.
 - Caracteres fora do ASCII (como acentos) só aparecem dentro de strings e comentários.
@@ -73,7 +74,7 @@ Veja o [ADR 0003](adr/0003-lexemas-em-snake-case-sem-acentos.md).
 - `se_amostrar(...)` aceita vários valores, como `console.log`: `se_amostrar("Total:", x);`
 - `quesito(pergunta)` é uma expressão: escreve a pergunta na tela exatamente como foi passada, sem acrescentar quebra de linha, espera a resposta do usuário e devolve o texto digitado. Ex.: `bahea nome = quesito("Qual seu nome? ");`
 - A leitura do `quesito` é síncrona: o programa para até a resposta chegar, sem `async`/`await` (que ficam fora do baianol#). Funciona no terminal e com a entrada redirecionada (ex.: `echo Ed | node arquivo.js`). Quando a entrada acaba, devolve `vazio`.
-- `quesito` sempre devolve texto. Para fazer contas com a resposta, converta: `Number(quesito("Idade? "))`.
+- Enquanto há entrada, `quesito` devolve texto, mesmo que o usuário digite um número. Para fazer contas com a resposta, converta: `Number(quesito("Idade? "))`.
 
 ## Subdialeto JSON
 
@@ -92,7 +93,7 @@ Veja o [ADR 0001](adr/0001-subdialeto-json.md). Resumo:
 - Etapas feitas à mão: analisador léxico, analisador sintático descendente recursivo, árvore sintática abstrata (AST), verificações depois da análise sintática e gerador de código JavaScript.
 - Uso: `node baianol.js arquivo.bnl` gera `arquivo.js`; com `--rodar`, também executa o resultado no Node.js. Arquivos `.bnl.json` geram `.json`.
 - **Todo programa aceito gera JavaScript que carrega sem erro de sintaxe.** O JavaScript gerado começa com `"use strict";`, para se comportar igual em qualquer pasta, e as verificações de [`docs/gramatica.md`](gramatica.md) recusam antes o que o modo estrito recusaria (declaração repetida, `abrir_o_gas` fora de repetição etc.).
-- Mensagens de erro em português, com o prefixo `Vixe!` (do Dicionário Baianês), linha e coluna. Ex.: `Vixe! Linha 3, coluna 7: esperava ";"`. Linhas e colunas começam em 1, e `\r\n` conta como uma quebra de linha só.
+- Mensagens de erro em português, com o prefixo `Vixe!` (do Dicionário Baianês), linha e coluna. Ex.: `Vixe! Linha 3, coluna 7: esperava ";"`. Linhas e colunas começam em 1. `\n`, `\r\n` e `\r` sozinho contam, cada um, como uma quebra de linha, como no JavaScript.
 
 ## Em aberto
 

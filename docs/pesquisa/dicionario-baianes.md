@@ -11,7 +11,7 @@ A ementa da A3 de Teoria da Computação e Compiladores (`EmentadaA3deTeoriadaCo
 - **Total:** 648 verbetes na página, com 641 palavras ou expressões distintas. Sete delas aparecem duas vezes (veja as observações abaixo). As duplicatas foram mantidas como estão na página.
 - **Texto da própria página:** "Os sentidos e as formas de falar variam conforme a região e o contexto. Algumas expressões são informais e podem conter palavrões." e "Fonte do levantamento original: Dicionários Vários."
 - **Fidelidade:** a grafia, a pontuação, as maiúsculas e minúsculas e os erros de digitação são os do site (ex.: "Pertubado", "Torriquete", "Anús"). Só foram normalizados os espaços em branco. Barras verticais (`|`) seriam escapadas na tabela, mas o texto não tem nenhuma.
-- **Ordenação:** a ordem alfabética ignora acentos e maiúsculas. Quando um termo se repete, as entradas ficam na ordem em que aparecem no site.
+- **Ordenação:** a ordem alfabética ignora acentos e maiúsculas. Quando um título se repete, os verbetes ficam na ordem em que aparecem no site.
 
 ## Verbetes
 
@@ -681,7 +681,7 @@ Estas observações ajudam a usar os verbetes como lexemas e tokens:
 - **Contexto entre parênteses no título:** "Amassado (Roupa)", "Assistir (o jogo)", "Interromper (o carro)", "Palitinho (jogo)", "Passado (comida)", "Picula (brincadeira)", "Rechear (a carne)", "Sacudir (a poeira)", "Sair (bebida)", "Saltar (do ônibus)" e "Tá na jante (pneu)". Nesses títulos, o trecho entre parênteses indica o contexto de uso.
 - **Lacunas "(…)" no título:** "E esse (…) todo?" e "Não tem (…) certa" são moldes com uma parte variável.
 - **Duplicatas exatas de título (7):**
-  - "Fátima": significado idêntico nas duas entradas.
+  - "Fátima": significado idêntico nos dois verbetes.
   - "Mangar", "Morreu aí", "Muvuca", "Na moral", "Na tora" e "Plantar na testa": cada uma tem dois significados com redação diferente.
 - **Grafias próximas em verbetes separados:** "Ozadia" (Libertinagem, sacanagem.) e "Ousadia" (Impertinência, atrevimento.) têm significados diferentes. "Oxente" aparece sozinho e também dentro de "Ôxe! Oxente!". "Misse" e "Missi" são verbetes separados com o mesmo significado ("Grampo de cabelo."). "Caroara" e "Caruara" também são verbetes separados, mas têm significados diferentes.
 - **Possíveis conflitos com JavaScript:** nenhum título coincide exatamente com uma palavra reservada do JavaScript.
