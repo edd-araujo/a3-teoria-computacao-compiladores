@@ -1,8 +1,7 @@
 {
   "name": "a3-teoria-computacao-compiladores",
   "version": "0.1.0",
-  "description": "Transpilador da linguagem **baianol#** para JavaScript. O baianol# é uma linguagem de programação com vocabulário do baianês soteropolitano, e os programas transpilados executam no Node.js.",
-  "main": "index.js",
+  "description": "Transpilador da linguagem baianol# para JavaScript. O baianol# é uma linguagem de programação com vocabulário do baianês soteropolitano, e os programas transpilados executam no Node.js.",
   "directories": {
     "doc": "docs"
   },

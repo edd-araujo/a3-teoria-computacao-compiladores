@@ -45,5 +45,5 @@ _Evite_: entrada, palavra do dicionário
 ## Transpilação
 
 **Transpilação**:
-A tradução de um programa baianol# para código JavaScript equivalente.
+A conversão de um programa baianol# em código JavaScript equivalente.
 _Evite_: compilação (exceto ao falar da disciplina), tradução

@@ -22,7 +22,7 @@ O analisador léxico lê o texto da esquerda para a direita e, em cada posição
 ```ebnf
 (* Espaços e comentários: ignorados entre tokens *)
 Espaço           = " " | "\t" | "\r" | "\n" ;
-Comentário       = "//" { qualquer caractere exceto "\n" }
+Comentário       = "//" { qualquer caractere exceto "\n" e "\r" }
                  | "/*" { qualquer caractere } "*/" ;
 
 (* Lexemas, na grafia oficial *)
@@ -44,8 +44,8 @@ Expoente         = ( "e" | "E" ) [ "+" | "-" ] Dígito { Dígito } ;
 String           = StringDupla | StringSimples ;
 StringDupla      = '"' { CaractereDuplo | Escape } '"' ;
 StringSimples    = "'" { CaractereSimples | Escape } "'" ;
-CaractereDuplo   = qualquer caractere exceto '"', "\" e "\n" ;
-CaractereSimples = qualquer caractere exceto "'", "\" e "\n" ;
+CaractereDuplo   = qualquer caractere exceto '"', "\", "\n" e "\r" ;
+CaractereSimples = qualquer caractere exceto "'", "\", "\n" e "\r" ;
 Escape           = "\" ( '"' | "'" | "\" | "/" | "b" | "f" | "n" | "r" | "t"
                        | "u" Hexa Hexa Hexa Hexa ) ;
 Hexa             = Dígito | "a" | ... | "f" | "A" | ... | "F" ;
@@ -69,7 +69,7 @@ Restrições que a EBNF não mostra:
 - **Prefixo `__baianol_`:** nomes que começam com ele são reservados ao transpilador e são erro de transpilação.
 - **Zero à esquerda:** um número não pode começar com `0` seguido de outro dígito (`007` é erro).
 - **Caracteres fora do ASCII** só aparecem dentro de strings e comentários.
-- **Linhas e colunas** começam em 1, e `\r\n` conta como uma quebra de linha só.
+- **Linhas e colunas** começam em 1. `\n`, `\r\n` e `\r` sozinho contam, cada um, como uma quebra de linha.
 
 ## Gramática sintática
 
@@ -145,6 +145,7 @@ Restrições que a EBNF não mostra (verificadas depois da análise sintática).
 
 - **Alvo de atribuição e de `++`/`--`:** tem que ser um nome, um índice (`lista[0]`) ou um membro (`obj.nome`). `1 = x;` é erro.
 - **Constantes:** um nome declarado com `por_vida` não pode receber atribuição.
+- **`console` e `process`:** são usados pelo JavaScript gerado e não podem ser declarados (com `bahea`, `por_vida`, `armengue` ou como parâmetro) nem receber atribuição (motivo em [`docs/especificacao.md`](especificacao.md#nomes-identificadores)).
 - **Declaração repetida:** um nome não pode ser declarado duas vezes no mesmo escopo (o mesmo bloco ou o corpo do mesmo `armengue`), seja com `bahea`, `por_vida` ou `armengue`. Os parâmetros de um `armengue` contam como declarados no corpo dele e não podem se repetir (`armengue f(a, a)` é erro). Declarar de novo num bloco interno vale.
 - **`receba`:** só vale dentro de um `armengue`.
 - **`abrir_o_gas` e `deu_reverterio`:** só valem dentro de um `rame_rame` ou `arrodear` do mesmo `armengue`. Uma repetição de fora não conta dentro de um `armengue` declarado nela.
@@ -166,7 +167,7 @@ ParJSON          = StringDupla ":" ValorJSON ;
 ListaJSON        = "[" [ ValorJSON { "," ValorJSON } ] "]" ;
 ```
 
-## Tradução para JavaScript
+## Transpilação para JavaScript
 
 | baianol#                                                        | JavaScript gerado                                                     |
 | --------------------------------------------------------------- | --------------------------------------------------------------------- |
