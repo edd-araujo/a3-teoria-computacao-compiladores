@@ -1,0 +1,23 @@
+import vm from "node:vm";
+import assert from "node:assert/strict";
+import { format } from "node:util";
+import { transpilar } from "../src/transpilar.js";
+
+// Transpila um programa baianol# e devolve o JavaScript gerado.
+export function gerado(fonte) {
+  return transpilar(fonte, { tipo: "programa" });
+}
+
+// Transpila, executa o JavaScript gerado num contexto isolado e devolve o que
+// o console.log escreveu, uma chamada por linha.
+export function saida(fonte) {
+  const linhas = [];
+  const console = { log: (...valores) => linhas.push(format(...valores)) };
+  vm.runInNewContext(gerado(fonte), { console });
+  return linhas.map((linha) => linha + "\n").join("");
+}
+
+// Confere que a transpilação para com o erro do transpilador e a mensagem dada.
+export function assertErro(fonte, mensagem) {
+  assert.throws(() => gerado(fonte), { name: "ErroTranspilacao", message: mensagem });
+}
