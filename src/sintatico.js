@@ -3,6 +3,8 @@
 import * as ast from "./ast.js";
 import { ErroTranspilacao } from "./erro.js";
 
+const OPERADORES_ATRIBUICAO = ["=", "+=", "-=", "*=", "/=", "%="];
+
 export function analisarSintatico(tokens) {
   let atual = 0;
 
@@ -29,17 +31,62 @@ export function analisarSintatico(tokens) {
     return ast.programa(comandos);
   }
 
-  // Comando = "se_amostrar" "(" [ Argumentos ] ")" ";" | ... ;
+  // Comando = Declaração ";" | "se_amostrar" "(" [ Argumentos ] ")" ";"
+  //        | Bloco | Expressão ";" | ... ;
   function comando() {
     if (ehLexema("se_amostrar")) {
       const lexema = consumir();
-      esperarSimbolo("(");
-      const lista = ehSimbolo(")") ? [] : argumentos();
-      esperarSimbolo(")", lista.length > 0 ? 'esperava "," ou ")"' : undefined);
+      const lista = chamada();
       esperarPontoEVirgula();
       return ast.seAmostrar(lista, lexema);
     }
-    throw new ErroTranspilacao("esperava um comando", token());
+    if (ehSimbolo("{")) return bloco();
+    if (ehLexema("bahea") || ehLexema("por_vida")) {
+      const no = declaracao();
+      esperarPontoEVirgula();
+      return no;
+    }
+    const no = ast.comandoExpressao(expressao());
+    esperarPontoEVirgula();
+    return no;
+  }
+
+  // Bloco = "{" { Comando } "}" ;
+  function bloco() {
+    const abertura = esperarSimbolo("{");
+    const comandos = [];
+    while (!ehSimbolo("}") && token().tipo !== "fim") comandos.push(comando());
+    esperarSimbolo("}");
+    return ast.bloco(comandos, abertura);
+  }
+
+  // Declaração = "bahea" Identificador [ "=" Expressão ]
+  //            | "por_vida" Identificador "=" Expressão ;
+  function declaracao() {
+    const lexema = consumir();
+    const nome = identificador();
+    let valor = null;
+    if (ehSimbolo("=")) {
+      consumir();
+      valor = expressao();
+    } else if (lexema.valor === "por_vida") {
+      throw new ErroTranspilacao('"por_vida" precisa de um valor: esperava "="', token());
+    }
+    return ast.declaracao(lexema.valor, nome, valor, lexema);
+  }
+
+  function identificador() {
+    if (token().tipo !== "nome") throw new ErroTranspilacao("esperava um nome", token());
+    const t = consumir();
+    return ast.nome(t.valor, t);
+  }
+
+  // Chamada = "(" [ Argumentos ] ")" ; devolve a lista de argumentos.
+  function chamada() {
+    esperarSimbolo("(");
+    const lista = ehSimbolo(")") ? [] : argumentos();
+    esperarSimbolo(")", lista.length > 0 ? 'esperava "," ou ")"' : undefined);
+    return lista;
   }
 
   // Argumentos = Expressão { "," Expressão } ;
@@ -52,16 +99,92 @@ export function analisarSintatico(tokens) {
     return lista;
   }
 
-  // Expressão = Atribuição ; (por enquanto, só Primária)
+  // Expressão = Atribuição ;
   function expressao() {
-    return primaria();
+    return atribuicao();
   }
 
-  // Primária = Número | String | ... ;
+  // Atribuição = OuLógico [ OpAtribuição Atribuição ] ;
+  // OpAtribuição = "=" | "+=" | "-=" | "*=" | "/=" | "%=" ;
+  // Associa à direita: o valor é outra Atribuição. O alvo é conferido nas verificações.
+  function atribuicao() {
+    const alvo = ouLogico();
+    if (OPERADORES_ATRIBUICAO.some(ehSimbolo)) {
+      const operador = consumir().valor;
+      return ast.atribuicao(operador, alvo, atribuicao());
+    }
+    return alvo;
+  }
+
+  // Regra binária que associa à esquerda: Operando { Operador Operando } ;
+  function binariaEsquerda(operadores, operando) {
+    let esquerda = operando();
+    while (token().tipo === "simbolo" && operadores.includes(token().valor)) {
+      const operador = consumir().valor;
+      esquerda = ast.binaria(operador, esquerda, operando());
+    }
+    return esquerda;
+  }
+
+  // OuLógico = ELógico { "||" ELógico } ;
+  const ouLogico = () => binariaEsquerda(["||"], eLogico);
+  // ELógico = Igualdade { "&&" Igualdade } ;
+  const eLogico = () => binariaEsquerda(["&&"], igualdade);
+  // Igualdade = Relacional { ( "==" | "!=" | "===" | "!==" ) Relacional } ;
+  const igualdade = () => binariaEsquerda(["==", "!=", "===", "!=="], relacional);
+  // Relacional = Aditiva { ( "<" | ">" | "<=" | ">=" ) Aditiva } ;
+  const relacional = () => binariaEsquerda(["<", ">", "<=", ">="], aditiva);
+  // Aditiva = Multiplicativa { ( "+" | "-" ) Multiplicativa } ;
+  const aditiva = () => binariaEsquerda(["+", "-"], multiplicativa);
+  // Multiplicativa = Unária { ( "*" | "/" | "%" ) Unária } ;
+  const multiplicativa = () => binariaEsquerda(["*", "/", "%"], unaria);
+
+  // Unária = ( "!" | "-" ) Unária | Pós-fixa ;
+  function unaria() {
+    if (ehSimbolo("!") || ehSimbolo("-")) {
+      const operador = consumir();
+      return ast.unaria(operador.valor, unaria(), operador);
+    }
+    return posFixa();
+  }
+
+  // Pós-fixa = Primária { Chamada | Índice | Membro } [ "++" | "--" ] ;
+  // Índice = "[" Expressão "]" ; Membro = "." Identificador ;
+  function posFixa() {
+    let no = primaria();
+    for (;;) {
+      if (ehSimbolo("(")) {
+        no = ast.chamada(no, chamada());
+      } else if (ehSimbolo("[")) {
+        consumir();
+        const dentro = expressao();
+        esperarSimbolo("]");
+        no = ast.indice(no, dentro);
+      } else if (ehSimbolo(".")) {
+        consumir();
+        no = ast.membro(no, identificador());
+      } else {
+        break;
+      }
+    }
+    if (ehSimbolo("++") || ehSimbolo("--")) no = ast.atualizacao(consumir().valor, no);
+    return no;
+  }
+
+  // Primária = Número | String | "rebocado" | "culhuda" | "vazio" | Identificador
+  //          | "(" Expressão ")" | ... ;
   function primaria() {
     const t = token();
     if (t.tipo === "numero") return ast.numero(consumir().texto, t);
     if (t.tipo === "string") return ast.string(consumir().texto, t);
+    if (t.tipo === "nome") return identificador();
+    if (["rebocado", "culhuda", "vazio"].some(ehLexema)) return ast.literal(consumir().valor, t);
+    if (ehSimbolo("(")) {
+      consumir();
+      const dentro = expressao();
+      esperarSimbolo(")");
+      return ast.agrupamento(dentro, t);
+    }
     if (t.tipo === "lexema" && t.valor === "se_amostrar") {
       throw new ErroTranspilacao('"se_amostrar" é um comando, não uma expressão', t);
     }

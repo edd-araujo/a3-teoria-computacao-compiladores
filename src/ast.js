@@ -16,3 +16,68 @@ export function numero(texto, { linha, coluna }) {
 export function string(texto, { linha, coluna }) {
   return { tipo: "String", texto, linha, coluna };
 }
+
+export function declaracao(lexema, nome, valor, { linha, coluna }) {
+  return { tipo: "Declaracao", lexema, nome, valor, linha, coluna };
+}
+
+export function nome(texto, { linha, coluna }) {
+  return { tipo: "Nome", texto, linha, coluna };
+}
+
+// rebocado, culhuda ou vazio.
+export function literal(lexema, { linha, coluna }) {
+  return { tipo: "Literal", lexema, linha, coluna };
+}
+
+// A posição de uma operação binária é a do operando da esquerda.
+export function binaria(operador, esquerda, direita) {
+  return {
+    tipo: "Binaria",
+    operador,
+    esquerda,
+    direita,
+    linha: esquerda.linha,
+    coluna: esquerda.coluna,
+  };
+}
+
+export function unaria(operador, operando, { linha, coluna }) {
+  return { tipo: "Unaria", operador, operando, linha, coluna };
+}
+
+// Expressão entre parênteses, mantida para o JavaScript gerado ter os mesmos parênteses.
+export function agrupamento(expressao, { linha, coluna }) {
+  return { tipo: "Agrupamento", expressao, linha, coluna };
+}
+
+// Expressão usada como comando, como `x = 1;` ou `console.log(x);`.
+export function comandoExpressao(expressao) {
+  return { tipo: "ComandoExpressao", expressao, linha: expressao.linha, coluna: expressao.coluna };
+}
+
+// A posição de uma atribuição é a do alvo.
+export function atribuicao(operador, alvo, valor) {
+  return { tipo: "Atribuicao", operador, alvo, valor, linha: alvo.linha, coluna: alvo.coluna };
+}
+
+// `alvo++` ou `alvo--`.
+export function atualizacao(operador, alvo) {
+  return { tipo: "Atualizacao", operador, alvo, linha: alvo.linha, coluna: alvo.coluna };
+}
+
+export function chamada(funcao, argumentos) {
+  return { tipo: "Chamada", funcao, argumentos, linha: funcao.linha, coluna: funcao.coluna };
+}
+
+export function indice(objeto, indice) {
+  return { tipo: "Indice", objeto, indice, linha: objeto.linha, coluna: objeto.coluna };
+}
+
+export function membro(objeto, nome) {
+  return { tipo: "Membro", objeto, nome, linha: objeto.linha, coluna: objeto.coluna };
+}
+
+export function bloco(comandos, { linha, coluna }) {
+  return { tipo: "Bloco", comandos, linha, coluna };
+}
