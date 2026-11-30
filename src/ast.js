@@ -101,3 +101,19 @@ export function salto(lexema, { linha, coluna }) {
 export function arrodear(inicio, condicao, atualizacao, corpo, { linha, coluna }) {
   return { tipo: "Arrodear", inicio, condicao, atualizacao, corpo, linha, coluna };
 }
+
+// Lista do subdialeto JSON: `[1, x + 1]`.
+export function lista(itens, { linha, coluna }) {
+  return { tipo: "Lista", itens, linha, coluna };
+}
+
+// Objeto do subdialeto JSON: `{"nome": "Ed"}`. Cada par tem a chave (uma
+// String entre aspas duplas, como está no programa), o nome da propriedade
+// (a chave com os escapes já trocados) e o valor.
+export function objeto(pares, { linha, coluna }) {
+  return { tipo: "Objeto", pares, linha, coluna };
+}
+
+export function par(chave, nome, valor) {
+  return { tipo: "Par", chave, nome, valor, linha: chave.linha, coluna: chave.coluna };
+}

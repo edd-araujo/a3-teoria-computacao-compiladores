@@ -149,6 +149,7 @@ Restrições que a EBNF não mostra (verificadas depois da análise sintática).
 - **Declaração repetida:** um nome não pode ser declarado duas vezes no mesmo escopo (o mesmo bloco ou o corpo do mesmo `armengue`), seja com `bahea`, `por_vida` ou `armengue`. Os parâmetros de um `armengue` contam como declarados no corpo dele e não podem se repetir (`armengue f(a, a)` é erro). Declarar de novo num bloco interno vale.
 - **`receba`:** só vale dentro de um `armengue`.
 - **`abrir_o_gas` e `deu_reverterio`:** só valem dentro de um `rame_rame` ou `arrodear` do mesmo `armengue`. Uma repetição de fora não conta dentro de um `armengue` declarado nela.
+- **Chave `"__proto__"` repetida:** um objeto não pode ter a chave `"__proto__"` mais de uma vez (contando as grafias com escape, como `"\u005f_proto__"`), porque o JavaScript recusa isso no modo estrito. As outras chaves podem se repetir, e fica o último valor.
 - **`{` no início de comando:** sempre abre um bloco, como no JavaScript. Um objeto solto como comando precisa de parênteses: `({"a": 1});`.
 
 ## Gramática do arquivo `.bnl.json`

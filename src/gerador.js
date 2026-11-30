@@ -105,6 +105,14 @@ function gerarExpressao(expressao) {
       return LEXEMAS.get(expressao.lexema);
     case "Agrupamento":
       return `(${gerarExpressao(expressao.expressao)})`;
+    case "Lista":
+      return `[${expressao.itens.map(gerarExpressao).join(", ")}]`;
+    case "Objeto": {
+      const pares = expressao.pares.map(
+        ({ chave, valor }) => `${chave.texto}: ${gerarExpressao(valor)}`,
+      );
+      return `{${pares.join(", ")}}`;
+    }
     case "Binaria":
       return `${gerarExpressao(expressao.esquerda)} ${expressao.operador} ${gerarExpressao(expressao.direita)}`;
     case "Atribuicao":
