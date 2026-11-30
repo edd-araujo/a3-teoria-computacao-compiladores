@@ -25,6 +25,25 @@ const ESCAPES = {
   t: "\t",
 };
 
+// Palavras reservadas do JavaScript: erro em qualquer lugar do código-fonte
+// (veja "Nomes (identificadores)" em docs/especificacao.md).
+const RESERVADAS_JS = new Set([
+  ...["break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete"],
+  ...["do", "else", "enum", "export", "extends", "false", "finally", "for", "function", "if"],
+  ...["import", "in", "instanceof", "new", "null", "return", "super", "switch", "this", "throw"],
+  ...["true", "try", "typeof", "var", "void", "while", "with"],
+  // do modo estrito, mais await
+  ...["implements", "interface", "let", "package", "private", "protected", "public", "static"],
+  ...["yield", "await"],
+  // nomes que o modo estrito ou um let no início do programa não deixam declarar
+  ...["eval", "arguments", "undefined", "NaN", "Infinity"],
+]);
+
+// O lexema que faz o papel de cada palavra do JavaScript (ex.: "if" → "se_ligue").
+const LEXEMA_DO_JS = new Map(
+  [...LEXEMAS].filter(([, js]) => js !== null).map(([lexema, js]) => [js, lexema]),
+);
+
 const ehDigito = (c) => c >= "0" && c <= "9";
 const ehInicioNome = (c) =>
   (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_" || c === "$";
@@ -126,6 +145,20 @@ export function analisarLexico(fonte) {
     while (i < fechamento + 2) avancar();
   }
 
+  const depoisDoPonto = () => tokens.at(-1)?.tipo === "simbolo" && tokens.at(-1).valor === ".";
+
+  function verificarNome(palavra, pos) {
+    if (RESERVADAS_JS.has(palavra)) {
+      let descricao = `"${palavra}" é palavra reservada do JavaScript e não pode ser usada no baianol#`;
+      if (depoisDoPonto()) {
+        descricao += `; use ["${palavra}"] no lugar de ".${palavra}"`;
+      } else if (LEXEMA_DO_JS.has(palavra)) {
+        descricao += `; use "${LEXEMA_DO_JS.get(palavra)}"`;
+      }
+      throw new ErroTranspilacao(descricao, pos);
+    }
+  }
+
   const fimDaLinha = () => i >= fonte.length || atual() === "\n" || atual() === "\r";
 
   while (i < fonte.length) {
@@ -142,6 +175,7 @@ export function analisarLexico(fonte) {
     } else if (ehInicioNome(c)) {
       while (i < fonte.length && ehParteNome(atual())) avancar();
       const palavra = fonte.slice(inicio, i);
+      verificarNome(palavra, pos);
       adicionar(LEXEMAS.has(palavra) ? "lexema" : "nome", palavra, inicio, pos);
     } else if (ehDigito(c)) {
       lerNumero(pos);
