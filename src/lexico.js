@@ -39,6 +39,9 @@ const RESERVADAS_JS = new Set([
   ...["eval", "arguments", "undefined", "NaN", "Infinity"],
 ]);
 
+// Marca de "UTF-8 com BOM" que alguns editores salvam no início do arquivo.
+const BOM = "\uFEFF";
+
 // Prefixo dos nomes que o JavaScript gerado usa (ex.: a função auxiliar de quesito).
 const PREFIXO_RESERVADO = "__baianol_";
 
@@ -101,7 +104,9 @@ const PROXIMA_PALAVRA = /[ \t]+[\p{L}_$][\p{L}\p{M}\p{N}_$]*/uy;
 
 export function analisarLexico(fonte) {
   const tokens = [];
-  let i = 0;
+  // O BOM (U+FEFF) no início do arquivo é uma marca do arquivo, não do
+  // programa: é pulado sem contar coluna, como o Node.js faz nos .js.
+  let i = fonte.startsWith(BOM) ? 1 : 0;
   let linha = 1;
   let coluna = 1;
 

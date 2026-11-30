@@ -68,6 +68,7 @@ Veja o [ADR 0003](adr/0003-lexemas-em-snake-case-sem-acentos.md).
 - Escapes de string: os do JSON (`\" \\ \/ \b \f \n \r \t \uXXXX`) e `\'`.
 - Comentários de linha (`//`) e de bloco (`/* */`), como no JavaScript.
 - Caracteres fora do ASCII (como acentos) só aparecem dentro de strings e comentários.
+- O BOM (U+FEFF, que alguns editores salvam no início de arquivos "UTF-8 com BOM") é ignorado quando está no início do arquivo, como o Node.js faz nos arquivos `.js`, e não conta coluna. Em qualquer outro lugar, é um caractere fora do ASCII. Vale também para os arquivos `.bnl.json`.
 
 ## Entrada e saída
 
