@@ -60,3 +60,13 @@ test("se_amostrar usado como expressão é erro", () => {
     'Vixe! Linha 1, coluna 16: "se_amostrar" é um comando, não uma expressão',
   );
 });
+
+test("lexema dentro de uma expressão é erro", () => {
+  const descricao = "não pode aparecer dentro de uma expressão";
+  assertErro("se_ligue (bahea x = 1) {}", `Vixe! Linha 1, coluna 11: "bahea" ${descricao}`);
+  assertErro("se_amostrar(bahea x = 1);", `Vixe! Linha 1, coluna 13: "bahea" ${descricao}`);
+  assertErro("bahea y = por_vida z = 2;", `Vixe! Linha 1, coluna 11: "por_vida" ${descricao}`);
+  assertErro("bahea y = bahea;", `Vixe! Linha 1, coluna 11: "bahea" ${descricao}`);
+  assertErro("bahea x = aonde;", `Vixe! Linha 1, coluna 11: "aonde" ${descricao}`);
+  assertErro("se_amostrar(1, bahea);", `Vixe! Linha 1, coluna 16: "bahea" ${descricao}`);
+});

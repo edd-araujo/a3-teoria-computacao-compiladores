@@ -11,6 +11,14 @@ const erroLexemaComoNome = (token) =>
     token,
   );
 
+const erroLexemaEmExpressao = (token) =>
+  new ErroTranspilacao(
+    token.valor === "se_amostrar"
+      ? '"se_amostrar" é um comando, não uma expressão'
+      : `"${token.valor}" não pode aparecer dentro de uma expressão`,
+    token,
+  );
+
 export function analisarSintatico(tokens) {
   let atual = 0;
 
@@ -223,10 +231,7 @@ export function analisarSintatico(tokens) {
       esperarSimbolo(")");
       return ast.agrupamento(dentro, t);
     }
-    if (t.tipo === "lexema" && t.valor === "se_amostrar") {
-      throw new ErroTranspilacao('"se_amostrar" é um comando, não uma expressão', t);
-    }
-    if (t.tipo === "lexema") throw erroLexemaComoNome(t);
+    if (t.tipo === "lexema") throw erroLexemaEmExpressao(t);
     throw new ErroTranspilacao("esperava uma expressão", t);
   }
 

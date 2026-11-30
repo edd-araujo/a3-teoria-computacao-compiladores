@@ -31,8 +31,6 @@ test("lexema usado como nome é erro", () => {
   assertErro("bahea aonde = 1;", `Vixe! Linha 1, coluna 7: "aonde" ${descricao}`);
   assertErro("por_vida se_ligue = 1;", `Vixe! Linha 1, coluna 10: "se_ligue" ${descricao}`);
   assertErro("bahea o;\no.vazio = 1;", `Vixe! Linha 2, coluna 3: "vazio" ${descricao}`);
-  assertErro("bahea x = aonde;", `Vixe! Linha 1, coluna 11: "aonde" ${descricao}`);
-  assertErro("se_amostrar(1, bahea);", `Vixe! Linha 1, coluna 16: "bahea" ${descricao}`);
 });
 
 test("partes de expressões-chave podem ser nomes", () => {
