@@ -288,7 +288,7 @@ export function analisarLexico(fonte, { comentarios = true } = {}) {
       if (simbolo === undefined) {
         if (!ehAscii(caractere())) throw erroForaDoAscii(caractere(), pos);
         throw new ErroTranspilacao(
-          `caractere ${JSON.stringify(caractere())} não pertence à linguagem`,
+          `caractere ${mostrarCaractere(caractere())} não pertence à linguagem`,
           pos,
         );
       }

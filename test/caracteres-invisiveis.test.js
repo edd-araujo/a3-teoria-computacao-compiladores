@@ -38,3 +38,17 @@ test("caractere invisível dentro de um nome aparece pelo código", () => {
 test("caractere visível fora do ASCII continua entre aspas", () => {
   assertErro("bahea ação = 1;", `Vixe! Linha 1, coluna 8: caractere "ç" ${FORA_DO_ASCII}`);
 });
+
+test("caractere de controle do ASCII aparece pelo código", () => {
+  const descricao = "não pertence à linguagem";
+  assertErro("se_amostrar(1);\u{7F}", `Vixe! Linha 1, coluna 16: caractere U+007F ${descricao}`);
+  assertErro("se_amostrar(1);\u{7}", `Vixe! Linha 1, coluna 16: caractere U+0007 ${descricao}`);
+  assertErro("se_amostrar(1);\u{0}", `Vixe! Linha 1, coluna 16: caractere U+0000 ${descricao}`);
+});
+
+test("TAB e quebras de linha continuam sendo espaço em branco", () => {
+  assertErro(
+    "se_amostrar(1);\t\r\n\r\n@",
+    'Vixe! Linha 3, coluna 1: caractere "@" não pertence à linguagem',
+  );
+});
