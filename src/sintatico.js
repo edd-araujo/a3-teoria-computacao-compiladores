@@ -5,6 +5,12 @@ import { ErroTranspilacao } from "./erro.js";
 
 const OPERADORES_ATRIBUICAO = ["=", "+=", "-=", "*=", "/=", "%="];
 
+const erroLexemaComoNome = (token) =>
+  new ErroTranspilacao(
+    `"${token.valor}" é um lexema do baianol# e não pode ser usado como nome`,
+    token,
+  );
+
 export function analisarSintatico(tokens) {
   let atual = 0;
 
@@ -75,7 +81,9 @@ export function analisarSintatico(tokens) {
     return ast.declaracao(lexema.valor, nome, valor, lexema);
   }
 
+  // Identificador: um nome. Um lexema no lugar de um nome é erro com o motivo.
   function identificador() {
+    if (token().tipo === "lexema") throw erroLexemaComoNome(token());
     if (token().tipo !== "nome") throw new ErroTranspilacao("esperava um nome", token());
     const t = consumir();
     return ast.nome(t.valor, t);
@@ -188,6 +196,7 @@ export function analisarSintatico(tokens) {
     if (t.tipo === "lexema" && t.valor === "se_amostrar") {
       throw new ErroTranspilacao('"se_amostrar" é um comando, não uma expressão', t);
     }
+    if (t.tipo === "lexema") throw erroLexemaComoNome(t);
     throw new ErroTranspilacao("esperava uma expressão", t);
   }
 
