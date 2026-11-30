@@ -57,6 +57,11 @@ function verificarComando(comando, escopo) {
     case "ComandoExpressao":
       verificarExpressao(comando.expressao, escopo);
       break;
+    case "Se":
+      verificarExpressao(comando.condicao, escopo);
+      verificarComando(comando.entao, escopo);
+      if (comando.senao !== null) verificarComando(comando.senao, escopo);
+      break;
     default:
       throw new Error(`comando sem verificação: ${comando.tipo}`);
   }

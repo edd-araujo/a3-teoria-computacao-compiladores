@@ -81,3 +81,8 @@ export function membro(objeto, nome) {
 export function bloco(comandos, { linha, coluna }) {
   return { tipo: "Bloco", comandos, linha, coluna };
 }
+
+// `senao` é o ramo do "aonde": um Bloco, outro Se (aonde se_ligue) ou null.
+export function se(condicao, entao, senao, { linha, coluna }) {
+  return { tipo: "Se", condicao, entao, senao, linha, coluna };
+}
