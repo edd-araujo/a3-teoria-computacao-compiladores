@@ -13,11 +13,12 @@ export function verificar(programa) {
 }
 
 // Um escopo guarda os nomes declarados nele, cada um com o lexema da
-// declaração ("bahea" ou "por_vida"). Como no JavaScript, um nome declarado
-// num bloco vale no bloco inteiro, inclusive antes da declaração: por isso os
-// nomes do bloco são juntados antes de verificar os comandos.
-function verificarEscopo(comandos, pai) {
-  const escopo = { pai, nomes: new Map() };
+// declaração ("bahea" ou "por_vida"), e se está dentro de uma repetição
+// (onde "abrir_o_gas" e "deu_reverterio" valem; por padrão, herda do pai). Como no JavaScript, um nome
+// declarado num bloco vale no bloco inteiro, inclusive antes da declaração:
+// por isso os nomes do bloco são juntados antes de verificar os comandos.
+function verificarEscopo(comandos, pai, emRepeticao) {
+  const escopo = novoEscopo(pai, emRepeticao);
   for (const comando of comandos) {
     if (comando.tipo === "Declaracao") escopo.nomes.set(comando.nome.texto, comando.lexema);
   }
@@ -31,6 +32,10 @@ function verificarEscopo(comandos, pai) {
       verificarComando(comando, escopo);
     }
   }
+}
+
+function novoEscopo(pai, emRepeticao = pai?.emRepeticao ?? false) {
+  return { pai, nomes: new Map(), emRepeticao };
 }
 
 function verificarDeclaracao({ nome }, declarados) {
@@ -62,9 +67,40 @@ function verificarComando(comando, escopo) {
       verificarComando(comando.entao, escopo);
       if (comando.senao !== null) verificarComando(comando.senao, escopo);
       break;
+    case "Salto":
+      if (!escopo.emRepeticao) {
+        throw new ErroTranspilacao(
+          `"${comando.lexema}" só vale dentro de um "rame_rame" ou "arrodear"`,
+          comando,
+        );
+      }
+      break;
+    case "RameRame":
+      verificarExpressao(comando.condicao, escopo);
+      verificarEscopo(comando.corpo.comandos, escopo, true);
+      break;
+    case "Arrodear":
+      verificarArrodear(comando, escopo);
+      break;
     default:
       throw new Error(`comando sem verificação: ${comando.tipo}`);
   }
+}
+
+// Como no JavaScript, a declaração da inicialização vale num escopo próprio,
+// em volta do bloco: o bloco pode declarar de novo o mesmo nome.
+function verificarArrodear({ inicio, condicao, atualizacao, corpo }, escopo) {
+  const escopoDoArrodear = novoEscopo(escopo);
+  if (inicio?.tipo === "Declaracao") {
+    escopoDoArrodear.nomes.set(inicio.nome.texto, inicio.lexema);
+    verificarDeclaracao(inicio, new Set());
+    if (inicio.valor !== null) verificarExpressao(inicio.valor, escopoDoArrodear);
+  } else if (inicio !== null) {
+    verificarExpressao(inicio, escopoDoArrodear);
+  }
+  if (condicao !== null) verificarExpressao(condicao, escopoDoArrodear);
+  if (atualizacao !== null) verificarExpressao(atualizacao, escopoDoArrodear);
+  verificarEscopo(corpo.comandos, escopoDoArrodear, true);
 }
 
 function verificarExpressao(expressao, escopo) {

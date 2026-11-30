@@ -55,6 +55,13 @@ export function analisarSintatico(tokens) {
       return ast.seAmostrar(lista, lexema);
     }
     if (ehLexema("se_ligue")) return se();
+    if (ehLexema("rame_rame")) return rameRame();
+    if (ehLexema("arrodear")) return arrodear();
+    if (ehLexema("abrir_o_gas") || ehLexema("deu_reverterio")) {
+      const lexema = consumir();
+      esperarPontoEVirgula();
+      return ast.salto(lexema.valor, lexema);
+    }
     if (ehLexema("aonde")) {
       throw new ErroTranspilacao(
         '"aonde" precisa vir logo depois do bloco de um "se_ligue"',
@@ -96,6 +103,34 @@ export function analisarSintatico(tokens) {
         : blocoDe('"aonde" precisa de um bloco entre { } ou de "se_ligue"');
     }
     return ast.se(condicao, entao, senao, lexema);
+  }
+
+  // RameRame = "rame_rame" "(" Expressão ")" Bloco ;
+  function rameRame() {
+    const lexema = consumir();
+    esperarSimbolo("(");
+    const condicao = expressao();
+    esperarSimbolo(")");
+    const corpo = blocoDe('"rame_rame" precisa de um bloco entre { }');
+    return ast.rameRame(condicao, corpo, lexema);
+  }
+
+  // Arrodear = "arrodear" "(" [ Declaração | Expressão ] ";"
+  //                            [ Expressão ] ";"
+  //                            [ Expressão ] ")" Bloco ;
+  function arrodear() {
+    const lexema = consumir();
+    esperarSimbolo("(");
+    let inicio = null;
+    if (ehLexema("bahea") || ehLexema("por_vida")) inicio = declaracao();
+    else if (!ehSimbolo(";")) inicio = expressao();
+    esperarPontoEVirgula();
+    const condicao = ehSimbolo(";") ? null : expressao();
+    esperarPontoEVirgula();
+    const atualizacao = ehSimbolo(")") ? null : expressao();
+    esperarSimbolo(")");
+    const corpo = blocoDe('"arrodear" precisa de um bloco entre { }');
+    return ast.arrodear(inicio, condicao, atualizacao, corpo, lexema);
   }
 
   // Bloco obrigatório depois de um lexema: sem "{", o erro explica o motivo.

@@ -86,3 +86,18 @@ export function bloco(comandos, { linha, coluna }) {
 export function se(condicao, entao, senao, { linha, coluna }) {
   return { tipo: "Se", condicao, entao, senao, linha, coluna };
 }
+
+export function rameRame(condicao, corpo, { linha, coluna }) {
+  return { tipo: "RameRame", condicao, corpo, linha, coluna };
+}
+
+// "abrir_o_gas" ou "deu_reverterio": sai da repetição ou pula para a próxima volta.
+export function salto(lexema, { linha, coluna }) {
+  return { tipo: "Salto", lexema, linha, coluna };
+}
+
+// `inicio` é uma Declaracao, uma expressão ou null; `condicao` e `atualizacao`
+// são expressões ou null.
+export function arrodear(inicio, condicao, atualizacao, corpo, { linha, coluna }) {
+  return { tipo: "Arrodear", inicio, condicao, atualizacao, corpo, linha, coluna };
+}

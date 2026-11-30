@@ -19,16 +19,33 @@ function gerarComando(comando, nivel, linhas) {
       linhas.push(`${recuo}${LEXEMAS.get("se_amostrar")}(${argumentos});`);
       break;
     }
-    case "Declaracao": {
-      const valor = comando.valor === null ? "" : ` = ${gerarExpressao(comando.valor)}`;
-      linhas.push(`${recuo}${LEXEMAS.get(comando.lexema)} ${comando.nome.texto}${valor};`);
+    case "Declaracao":
+      linhas.push(`${recuo}${gerarDeclaracao(comando)};`);
       break;
-    }
     case "Bloco":
       gerarBloco(recuo, comando, nivel, linhas);
       break;
     case "Se":
       gerarSe(recuo, comando, nivel, linhas);
+      break;
+    case "RameRame":
+      gerarBloco(
+        `${recuo}${LEXEMAS.get("rame_rame")} (${gerarExpressao(comando.condicao)}) `,
+        comando.corpo,
+        nivel,
+        linhas,
+      );
+      break;
+    case "Salto":
+      linhas.push(`${recuo}${LEXEMAS.get(comando.lexema)};`);
+      break;
+    case "Arrodear":
+      gerarBloco(
+        `${recuo}${LEXEMAS.get("arrodear")} (${gerarPartesDoArrodear(comando)}) `,
+        comando.corpo,
+        nivel,
+        linhas,
+      );
       break;
     case "ComandoExpressao":
       linhas.push(`${recuo}${gerarExpressao(comando.expressao)};`);
@@ -61,6 +78,21 @@ function gerarSe(prefixo, se, nivel, linhas) {
   const senao = `${linhas.pop()} ${LEXEMAS.get("aonde")} `;
   if (se.senao.tipo === "Se") gerarSe(senao, se.senao, nivel, linhas);
   else gerarBloco(senao, se.senao, nivel, linhas);
+}
+
+// Declaração sem o ";": `let x = 1`.
+function gerarDeclaracao({ lexema, nome, valor }) {
+  const inicial = valor === null ? "" : ` = ${gerarExpressao(valor)}`;
+  return `${LEXEMAS.get(lexema)} ${nome.texto}${inicial}`;
+}
+
+// As partes vazias ficam sem espaço: `for (;;)`, `for (; i < n;)`.
+function gerarPartesDoArrodear({ inicio, condicao, atualizacao }) {
+  let inicioGerado = "";
+  if (inicio?.tipo === "Declaracao") inicioGerado = gerarDeclaracao(inicio);
+  else if (inicio !== null) inicioGerado = gerarExpressao(inicio);
+  const comEspaco = (expressao) => (expressao === null ? "" : ` ${gerarExpressao(expressao)}`);
+  return `${inicioGerado};${comEspaco(condicao)};${comEspaco(atualizacao)}`;
 }
 
 function gerarExpressao(expressao) {
