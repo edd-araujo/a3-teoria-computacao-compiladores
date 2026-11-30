@@ -171,11 +171,14 @@ export function analisarSintatico(tokens) {
   }
 
   // Argumentos = Expressão { "," Expressão } ;
-  function argumentos() {
-    const lista = [expressao()];
+  const argumentos = () => separadosPorVirgula(expressao);
+
+  // Regra { "," Regra } : devolve a lista dos nós.
+  function separadosPorVirgula(regra) {
+    const lista = [regra()];
     while (ehSimbolo(",")) {
       consumir();
-      lista.push(expressao());
+      lista.push(regra());
     }
     return lista;
   }
@@ -253,13 +256,15 @@ export function analisarSintatico(tokens) {
   }
 
   // Primária = Número | String | "rebocado" | "culhuda" | "vazio" | Identificador
-  //          | "(" Expressão ")" | ... ;
+  //          | Lista | Objeto | "(" Expressão ")" | ... ;
   function primaria() {
     const t = token();
     if (t.tipo === "numero") return ast.numero(consumir().texto, t);
     if (t.tipo === "string") return ast.string(consumir().texto, t);
     if (t.tipo === "nome") return identificador();
     if (["rebocado", "culhuda", "vazio"].some(ehLexema)) return ast.literal(consumir().valor, t);
+    if (ehSimbolo("[")) return lista();
+    if (ehSimbolo("{")) return objeto();
     if (ehSimbolo("(")) {
       consumir();
       const dentro = expressao();
@@ -268,6 +273,33 @@ export function analisarSintatico(tokens) {
     }
     if (t.tipo === "lexema") throw erroLexemaEmExpressao(t);
     throw new ErroTranspilacao("esperava uma expressão", t);
+  }
+
+  // Lista = "[" [ Expressão { "," Expressão } ] "]" ;
+  function lista() {
+    const abertura = consumir();
+    const itens = ehSimbolo("]") ? [] : argumentos();
+    esperarSimbolo("]", itens.length > 0 ? 'esperava "," ou "]"' : undefined);
+    return ast.lista(itens, abertura);
+  }
+
+  // Objeto = "{" [ Par { "," Par } ] "}" ;
+  function objeto() {
+    const abertura = consumir();
+    const pares = ehSimbolo("}") ? [] : separadosPorVirgula(par);
+    esperarSimbolo("}", pares.length > 0 ? 'esperava "," ou "}"' : undefined);
+    return ast.objeto(pares, abertura);
+  }
+
+  // Par = StringDupla ":" Expressão ;
+  function par() {
+    const t = token();
+    if (t.tipo !== "string" || !t.texto.startsWith('"')) {
+      throw new ErroTranspilacao("a chave do objeto tem que ser uma string entre aspas duplas", t);
+    }
+    const chave = ast.string(consumir().texto, t);
+    esperarSimbolo(":");
+    return ast.par(chave, t.valor, expressao());
   }
 
   return programa();

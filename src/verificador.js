@@ -113,6 +113,13 @@ function verificarExpressao(expressao, escopo) {
     case "Agrupamento":
       verificarExpressao(expressao.expressao, escopo);
       break;
+    case "Lista":
+      for (const item of expressao.itens) verificarExpressao(item, escopo);
+      break;
+    case "Objeto":
+      verificarProtoRepetido(expressao);
+      for (const { valor } of expressao.pares) verificarExpressao(valor, escopo);
+      break;
     case "Unaria":
       verificarExpressao(expressao.operando, escopo);
       break;
@@ -142,6 +149,18 @@ function verificarExpressao(expressao, escopo) {
       break;
     default:
       throw new Error(`expressão sem verificação: ${expressao.tipo}`);
+  }
+}
+
+// Chaves repetidas valem, como no JavaScript (fica o último valor), menos
+// "__proto__": repetida, ela é erro de sintaxe no JavaScript gerado.
+function verificarProtoRepetido(objeto) {
+  const protos = objeto.pares.filter((par) => par.nome === "__proto__");
+  if (protos.length > 1) {
+    throw new ErroTranspilacao(
+      'a chave "__proto__" não pode se repetir no mesmo objeto',
+      protos[1],
+    );
   }
 }
 
