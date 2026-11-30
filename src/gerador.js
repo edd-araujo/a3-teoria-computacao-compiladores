@@ -25,13 +25,10 @@ function gerarComando(comando, nivel, linhas) {
       break;
     }
     case "Bloco":
-      if (comando.comandos.length === 0) {
-        linhas.push(`${recuo}{}`);
-        break;
-      }
-      linhas.push(`${recuo}{`);
-      for (const interno of comando.comandos) gerarComando(interno, nivel + 1, linhas);
-      linhas.push(`${recuo}}`);
+      gerarBloco(recuo, comando, nivel, linhas);
+      break;
+    case "Se":
+      gerarSe(recuo, comando, nivel, linhas);
       break;
     case "ComandoExpressao":
       linhas.push(`${recuo}${gerarExpressao(comando.expressao)};`);
@@ -39,6 +36,31 @@ function gerarComando(comando, nivel, linhas) {
     default:
       throw new Error(`comando sem gerador: ${comando.tipo}`);
   }
+}
+
+// Emite o bloco na linha que começa com `prefixo` (o recuo e o que vem antes do "{").
+function gerarBloco(prefixo, bloco, nivel, linhas) {
+  if (bloco.comandos.length === 0) {
+    linhas.push(`${prefixo}{}`);
+    return;
+  }
+  linhas.push(`${prefixo}{`);
+  for (const comando of bloco.comandos) gerarComando(comando, nivel + 1, linhas);
+  linhas.push(`${RECUO.repeat(nivel)}}`);
+}
+
+// O "else" continua na linha do "}" que fecha o ramo anterior: `} else {`.
+function gerarSe(prefixo, se, nivel, linhas) {
+  gerarBloco(
+    `${prefixo}${LEXEMAS.get("se_ligue")} (${gerarExpressao(se.condicao)}) `,
+    se.entao,
+    nivel,
+    linhas,
+  );
+  if (se.senao === null) return;
+  const senao = `${linhas.pop()} ${LEXEMAS.get("aonde")} `;
+  if (se.senao.tipo === "Se") gerarSe(senao, se.senao, nivel, linhas);
+  else gerarBloco(senao, se.senao, nivel, linhas);
 }
 
 function gerarExpressao(expressao) {

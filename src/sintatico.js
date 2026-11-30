@@ -37,7 +37,7 @@ export function analisarSintatico(tokens) {
     return ast.programa(comandos);
   }
 
-  // Comando = Declaração ";" | "se_amostrar" "(" [ Argumentos ] ")" ";"
+  // Comando = Declaração ";" | Se | ... | "se_amostrar" "(" [ Argumentos ] ")" ";"
   //        | Bloco | Expressão ";" | ... ;
   function comando() {
     if (ehLexema("se_amostrar")) {
@@ -45,6 +45,13 @@ export function analisarSintatico(tokens) {
       const lista = chamada();
       esperarPontoEVirgula();
       return ast.seAmostrar(lista, lexema);
+    }
+    if (ehLexema("se_ligue")) return se();
+    if (ehLexema("aonde")) {
+      throw new ErroTranspilacao(
+        '"aonde" precisa vir logo depois do bloco de um "se_ligue"',
+        token(),
+      );
     }
     if (ehSimbolo("{")) return bloco();
     if (ehLexema("bahea") || ehLexema("por_vida")) {
@@ -64,6 +71,29 @@ export function analisarSintatico(tokens) {
     while (!ehSimbolo("}") && token().tipo !== "fim") comandos.push(comando());
     esperarSimbolo("}");
     return ast.bloco(comandos, abertura);
+  }
+
+  // Se = "se_ligue" "(" Expressão ")" Bloco [ "aonde" ( Bloco | Se ) ] ;
+  function se() {
+    const lexema = consumir();
+    esperarSimbolo("(");
+    const condicao = expressao();
+    esperarSimbolo(")");
+    const entao = blocoDe('"se_ligue" precisa de um bloco entre { }');
+    let senao = null;
+    if (ehLexema("aonde")) {
+      consumir();
+      senao = ehLexema("se_ligue")
+        ? se()
+        : blocoDe('"aonde" precisa de um bloco entre { } ou de "se_ligue"');
+    }
+    return ast.se(condicao, entao, senao, lexema);
+  }
+
+  // Bloco obrigatório depois de um lexema: sem "{", o erro explica o motivo.
+  function blocoDe(descricao) {
+    if (!ehSimbolo("{")) throw new ErroTranspilacao(descricao, token());
+    return bloco();
   }
 
   // Declaração = "bahea" Identificador [ "=" Expressão ]
