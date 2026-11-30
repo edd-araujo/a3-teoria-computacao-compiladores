@@ -17,7 +17,7 @@ test("o BOM não conta coluna: o primeiro caractere depois dele é linha 1, colu
   );
 });
 
-test("U+FEFF fora do início do arquivo é caractere fora do ASCII", () => {
+test("U+FEFF fora do início do arquivo é erro de caractere fora do ASCII", () => {
   const descricao = `caractere "${BOM}" fora do ASCII só pode aparecer dentro de strings e comentários`;
   assertErro("se_amostrar(1);" + BOM, `Vixe! Linha 1, coluna 16: ${descricao}`);
   assertErro(BOM + BOM + "se_amostrar(1);", `Vixe! Linha 1, coluna 1: ${descricao}`);

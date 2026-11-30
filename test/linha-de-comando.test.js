@@ -46,8 +46,10 @@ test("com --rodar, grava o .js e mostra a saída do programa", () => {
 });
 
 test("aceita arquivo salvo como UTF-8 com BOM", () => {
-  const bom = Buffer.from([0xef, 0xbb, 0xbf]);
-  const pasta = pastaCom({ "ola.bnl": Buffer.concat([bom, Buffer.from("se_amostrar(1);\n")]) });
+  const bytesBom = Buffer.from([0xef, 0xbb, 0xbf]);
+  const pasta = pastaCom({
+    "ola.bnl": Buffer.concat([bytesBom, Buffer.from("se_amostrar(1);\n")]),
+  });
 
   const resultado = rodar(pasta, BAIANOL, "ola.bnl", "--rodar");
   assert.equal(resultado.stderr, "");
