@@ -2,11 +2,12 @@
 //
 //   node baianol.js arquivo.bnl            grava arquivo.js ao lado do original
 //   node baianol.js arquivo.bnl --rodar    grava arquivo.js e executa no Node.js
+//   node baianol.js dados.bnl.json         grava dados.json ao lado do original
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { transpilar, ErroTranspilacao } from "./src/transpilar.js";
 
-const USO = "node baianol.js arquivo.bnl [--rodar]";
+const USO = "node baianol.js arquivo.bnl [--rodar] | node baianol.js dados.bnl.json";
 
 // Erro de uso da linha de comando (arquivo faltando, opção desconhecida etc.).
 class ErroUso extends Error {}
@@ -19,11 +20,23 @@ function principal(argumentos) {
   if (desconhecida !== undefined) {
     throw new ErroUso(`Vixe! Opção desconhecida: ${desconhecida}. Uso: ${USO}`);
   }
-  if (arquivos.length !== 1) throw new ErroUso(`Vixe! Informe um arquivo .bnl. Uso: ${USO}`);
+  if (arquivos.length !== 1) {
+    throw new ErroUso(`Vixe! Informe um arquivo .bnl ou .bnl.json. Uso: ${USO}`);
+  }
 
   const [entrada] = arquivos;
+  if (entrada.endsWith(".bnl.json")) {
+    if (opcoes.includes("--rodar")) {
+      throw new ErroUso(
+        `Vixe! --rodar só vale para programas .bnl, não para .bnl.json: ${entrada}`,
+      );
+    }
+    const saida = entrada.slice(0, -".bnl.json".length) + ".json";
+    gravar(saida, transpilar(ler(entrada), { tipo: "json" }));
+    return;
+  }
   if (!entrada.endsWith(".bnl")) {
-    throw new ErroUso(`Vixe! O arquivo precisa terminar em .bnl: ${entrada}`);
+    throw new ErroUso(`Vixe! O arquivo precisa terminar em .bnl ou .bnl.json: ${entrada}`);
   }
   const saida = entrada.slice(0, -".bnl".length) + ".js";
 

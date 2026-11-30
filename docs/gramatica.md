@@ -169,6 +169,12 @@ ParJSON          = StringDupla ":" ValorJSON ;
 ListaJSON        = "[" [ ValorJSON { "," ValorJSON } ] "]" ;
 ```
 
+Restrições que a EBNF não mostra, para o arquivo ficar igual ao JSON padrão:
+
+- **`-` colado no número:** o sinal de um número negativo vem logo antes do primeiro dígito, sem espaço nem quebra de linha (`-1`; `- 1` é erro).
+- **Strings:** só entre aspas duplas, com os escapes do JSON. O escape `\'` do baianol# é erro, e um caractere de controle (U+0000 a U+001F, como o TAB) cru dentro da string também: escreva o escape (`\t`, `\u0001`).
+- **Profundidade:** listas e objetos podem ficar um dentro do outro até 300 níveis. Mais fundo é erro, para a análise não estourar a pilha do Node.js. Fora isso, qualquer JSON válido, com os lexemas no lugar de `true`, `false` e `null`, é aceito.
+
 ## Transpilação para JavaScript
 
 | baianol#                                                        | JavaScript gerado                                                     |

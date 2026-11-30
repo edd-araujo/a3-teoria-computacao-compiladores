@@ -20,6 +20,18 @@ const erroLexemaEmExpressao = (token) =>
   );
 
 export function analisarSintatico(tokens) {
+  return analisador(tokens).programa();
+}
+
+// Analisa uma única Expressão no começo dos tokens (ex.: o valor de um arquivo
+// .bnl.json) e devolve o nó e o token logo depois dela, sem exigir o fim.
+export function analisarExpressao(tokens) {
+  const { expressao, token } = analisador(tokens);
+  return { expressao: expressao(), proximo: token() };
+}
+
+// As regras da gramática sintática, todas sobre a mesma posição nos tokens.
+function analisador(tokens) {
   let atual = 0;
 
   const token = () => tokens[atual];
@@ -302,5 +314,5 @@ export function analisarSintatico(tokens) {
     return ast.par(chave, t.valor, expressao());
   }
 
-  return programa();
+  return { programa, expressao, token };
 }
