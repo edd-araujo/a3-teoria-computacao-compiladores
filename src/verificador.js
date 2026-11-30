@@ -1,0 +1,141 @@
+// Verificações depois da análise sintática: as restrições que a EBNF não
+// mostra (veja docs/gramatica.md). Percorre a AST e lança um ErroTranspilacao
+// no primeiro problema encontrado, na ordem do código-fonte.
+import { ErroTranspilacao } from "./erro.js";
+
+// Nomes usados pelo JavaScript gerado: não podem ser declarados nem receber atribuição.
+const NOMES_DO_GERADO = new Set(["console", "process"]);
+
+const ALVOS_VALIDOS = new Set(["Nome", "Indice", "Membro"]);
+
+export function verificar(programa) {
+  verificarEscopo(programa.comandos, null);
+}
+
+// Um escopo guarda os nomes declarados nele, cada um com o lexema da
+// declaração ("bahea" ou "por_vida"). Como no JavaScript, um nome declarado
+// num bloco vale no bloco inteiro, inclusive antes da declaração: por isso os
+// nomes do bloco são juntados antes de verificar os comandos.
+function verificarEscopo(comandos, pai) {
+  const escopo = { pai, nomes: new Map() };
+  for (const comando of comandos) {
+    if (comando.tipo === "Declaracao") escopo.nomes.set(comando.nome.texto, comando.lexema);
+  }
+
+  const declarados = new Set();
+  for (const comando of comandos) {
+    if (comando.tipo === "Declaracao") {
+      verificarDeclaracao(comando, declarados);
+      if (comando.valor !== null) verificarExpressao(comando.valor, escopo);
+    } else {
+      verificarComando(comando, escopo);
+    }
+  }
+}
+
+function verificarDeclaracao({ nome }, declarados) {
+  if (NOMES_DO_GERADO.has(nome.texto)) {
+    throw new ErroTranspilacao(
+      `"${nome.texto}" é usado pelo JavaScript gerado e não pode ser declarado`,
+      nome,
+    );
+  }
+  if (declarados.has(nome.texto)) {
+    throw new ErroTranspilacao(`"${nome.texto}" já foi declarado neste escopo`, nome);
+  }
+  declarados.add(nome.texto);
+}
+
+function verificarComando(comando, escopo) {
+  switch (comando.tipo) {
+    case "SeAmostrar":
+      for (const argumento of comando.argumentos) verificarExpressao(argumento, escopo);
+      break;
+    case "Bloco":
+      verificarEscopo(comando.comandos, escopo);
+      break;
+    case "ComandoExpressao":
+      verificarExpressao(comando.expressao, escopo);
+      break;
+    default:
+      throw new Error(`comando sem verificação: ${comando.tipo}`);
+  }
+}
+
+function verificarExpressao(expressao, escopo) {
+  switch (expressao.tipo) {
+    case "Numero":
+    case "String":
+    case "Literal":
+    case "Nome":
+      break;
+    case "Agrupamento":
+      verificarExpressao(expressao.expressao, escopo);
+      break;
+    case "Unaria":
+      verificarExpressao(expressao.operando, escopo);
+      break;
+    case "Binaria":
+      verificarExpressao(expressao.esquerda, escopo);
+      verificarExpressao(expressao.direita, escopo);
+      break;
+    case "Atribuicao":
+      verificarAlvo(expressao.alvo, "atribuição", escopo);
+      verificarExpressao(expressao.alvo, escopo);
+      verificarExpressao(expressao.valor, escopo);
+      break;
+    case "Atualizacao":
+      verificarAlvo(expressao.alvo, `"${expressao.operador}"`, escopo);
+      verificarExpressao(expressao.alvo, escopo);
+      break;
+    case "Chamada":
+      verificarExpressao(expressao.funcao, escopo);
+      for (const argumento of expressao.argumentos) verificarExpressao(argumento, escopo);
+      break;
+    case "Indice":
+      verificarExpressao(expressao.objeto, escopo);
+      verificarExpressao(expressao.indice, escopo);
+      break;
+    case "Membro":
+      verificarExpressao(expressao.objeto, escopo);
+      break;
+    default:
+      throw new Error(`expressão sem verificação: ${expressao.tipo}`);
+  }
+}
+
+// O alvo de uma atribuição ou de "++"/"--" tem que ser um nome, um índice ou
+// um membro, mesmo entre parênteses, como no JavaScript. Um nome não pode ser
+// constante nem um dos nomes usados pelo JavaScript gerado.
+function verificarAlvo(alvo, operacao, escopo) {
+  let dentro = alvo;
+  while (dentro.tipo === "Agrupamento") dentro = dentro.expressao;
+  if (!ALVOS_VALIDOS.has(dentro.tipo)) {
+    throw new ErroTranspilacao(
+      `alvo de ${operacao} tem que ser um nome, um índice ou um membro`,
+      alvo,
+    );
+  }
+  if (dentro.tipo !== "Nome") return;
+  if (NOMES_DO_GERADO.has(dentro.texto)) {
+    throw new ErroTranspilacao(
+      `"${dentro.texto}" é usado pelo JavaScript gerado e não pode receber atribuição`,
+      dentro,
+    );
+  }
+  if (declaracaoDe(dentro.texto, escopo) === "por_vida") {
+    throw new ErroTranspilacao(
+      `"${dentro.texto}" é constante (por_vida) e não pode receber atribuição`,
+      dentro,
+    );
+  }
+}
+
+// Devolve o lexema da declaração que vale para o nome no escopo dado, ou
+// undefined se o nome não foi declarado no programa.
+function declaracaoDe(nome, escopo) {
+  for (let atual = escopo; atual !== null; atual = atual.pai) {
+    if (atual.nomes.has(nome)) return atual.nomes.get(nome);
+  }
+  return undefined;
+}
