@@ -69,6 +69,7 @@ Restrições que a EBNF não mostra:
 - **Prefixo `__baianol_`:** nomes que começam com ele são reservados ao transpilador e são erro de transpilação.
 - **Zero à esquerda:** um número não pode começar com `0` seguido de outro dígito (`007` é erro).
 - **Caracteres fora do ASCII** só aparecem dentro de strings e comentários.
+- **BOM:** o U+FEFF no início do arquivo é ignorado e não conta coluna (o primeiro caractere depois dele é linha 1, coluna 1). Em qualquer outro lugar, é um caractere fora do ASCII. Vale também para os arquivos `.bnl.json`.
 - **Linhas e colunas** começam em 1. `\n`, `\r\n` e `\r` sozinho contam, cada um, como uma quebra de linha.
 
 ## Gramática sintática
