@@ -101,7 +101,9 @@ const PROXIMA_PALAVRA = /[ \t]+[\p{L}_$][\p{L}\p{M}\p{N}_$]*/uy;
 
 export function analisarLexico(fonte) {
   const tokens = [];
-  let i = 0;
+  // O BOM (U+FEFF) no início do arquivo é uma marca do arquivo, não do
+  // programa: é pulado sem contar coluna, como o Node.js faz nos .js.
+  let i = fonte.startsWith("\uFEFF") ? 1 : 0;
   let linha = 1;
   let coluna = 1;
 
