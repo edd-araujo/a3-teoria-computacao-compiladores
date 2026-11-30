@@ -45,6 +45,16 @@ test("com --rodar, grava o .js e mostra a saída do programa", () => {
   assert.ok(existsSync(join(pasta, "ola.js")));
 });
 
+test("aceita arquivo salvo como UTF-8 com BOM", () => {
+  const bom = Buffer.from([0xef, 0xbb, 0xbf]);
+  const pasta = pastaCom({ "ola.bnl": Buffer.concat([bom, Buffer.from("se_amostrar(1);\n")]) });
+
+  const resultado = rodar(pasta, BAIANOL, "ola.bnl", "--rodar");
+  assert.equal(resultado.stderr, "");
+  assert.equal(resultado.stdout, "1\n");
+  assert.equal(resultado.status, 0);
+});
+
 test("com erro, imprime só a mensagem, não grava o .js e sai com código 1", () => {
   const pasta = pastaCom({ "quebrado.bnl": "se_amostrar(1)\nse_amostrar(2);\n" });
 
