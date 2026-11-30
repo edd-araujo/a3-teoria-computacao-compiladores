@@ -98,3 +98,13 @@ test("expressão-chave escrita com espaços é erro com a grafia oficial", () =>
 test('"rame-rame" com hífen é a subtração "rame - rame"', () => {
   assert.equal(saida("bahea rame = 5;\nse_amostrar(rame-rame);"), "0\n");
 });
+
+test('nome que começa com "__baianol_" é erro', () => {
+  const descricao = 'começa com "__baianol_", prefixo reservado ao transpilador';
+  assertErro("bahea __baianol_x = 1;", `Vixe! Linha 1, coluna 7: "__baianol_x" ${descricao}`);
+  assertErro("se_amostrar(__baianol_);", `Vixe! Linha 1, coluna 13: "__baianol_" ${descricao}`);
+  assert.equal(
+    saida("bahea __baianol = 1;\nbahea _baianol_x = 2;\nse_amostrar(__baianol, _baianol_x);"),
+    "1 2\n",
+  );
+});

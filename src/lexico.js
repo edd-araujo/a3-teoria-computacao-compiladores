@@ -39,6 +39,9 @@ const RESERVADAS_JS = new Set([
   ...["eval", "arguments", "undefined", "NaN", "Infinity"],
 ]);
 
+// Prefixo dos nomes que o JavaScript gerado usa (ex.: a função auxiliar de quesito).
+const PREFIXO_RESERVADO = "__baianol_";
+
 // O lexema que faz o papel de cada palavra do JavaScript (ex.: "if" → "se_ligue").
 const LEXEMA_DO_JS = new Map(
   [...LEXEMAS].filter(([, js]) => js !== null).map(([lexema, js]) => [js, lexema]),
@@ -232,6 +235,12 @@ export function analisarLexico(fonte) {
         descricao += `; use "${LEXEMA_DO_JS.get(palavra)}"`;
       }
       throw new ErroTranspilacao(descricao, pos);
+    }
+    if (palavra.startsWith(PREFIXO_RESERVADO)) {
+      throw new ErroTranspilacao(
+        `"${palavra}" começa com "${PREFIXO_RESERVADO}", prefixo reservado ao transpilador`,
+        pos,
+      );
     }
   }
 
