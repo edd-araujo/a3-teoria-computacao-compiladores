@@ -85,3 +85,42 @@ test("extensão errada e opção desconhecida dão mensagem com Vixe! e código 
   }
   assert.ok(!existsSync(join(pasta, "ola.js")));
 });
+
+test("arquivo .bnl.json grava o .json ao lado do original, mesmo salvo com BOM", () => {
+  const pasta = pastaCom({
+    "dados/time.bnl.json":
+      '\uFEFF{"nome": "Bahêa", "titulos": [1959, 1988], "rebaixado": culhuda}\n',
+  });
+
+  const resultado = rodar(pasta, BAIANOL, "dados/time.bnl.json");
+  assert.equal(resultado.stderr, "");
+  assert.equal(resultado.stdout, "");
+  assert.equal(resultado.status, 0);
+  assert.deepEqual(JSON.parse(readFileSync(join(pasta, "dados/time.json"), "utf8")), {
+    nome: "Bahêa",
+    titulos: [1959, 1988],
+    rebaixado: false,
+  });
+});
+
+test("arquivo .bnl.json com erro não grava o .json e sai com código 1", () => {
+  const pasta = pastaCom({ "dados.bnl.json": '{"a": 1,\n "b": x}' });
+
+  const resultado = rodar(pasta, BAIANOL, "dados.bnl.json");
+  assert.equal(
+    resultado.stderr,
+    'Vixe! Linha 2, coluna 7: "x" é um nome; arquivos .bnl.json só aceitam valores fixos\n',
+  );
+  assert.equal(resultado.stdout, "");
+  assert.equal(resultado.status, 1);
+  assert.ok(!existsSync(join(pasta, "dados.json")));
+});
+
+test("--rodar com arquivo .bnl.json dá mensagem com Vixe! e código 1", () => {
+  const pasta = pastaCom({ "dados.bnl.json": "[1]" });
+
+  const resultado = rodar(pasta, BAIANOL, "dados.bnl.json", "--rodar");
+  assert.match(resultado.stderr, /^Vixe! .*--rodar.*\.bnl\.json.*\n$/);
+  assert.equal(resultado.status, 1);
+  assert.ok(!existsSync(join(pasta, "dados.json")));
+});

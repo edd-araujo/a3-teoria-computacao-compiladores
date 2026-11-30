@@ -21,3 +21,13 @@ export function saida(fonte) {
 export function assertErro(fonte, mensagem) {
   assert.throws(() => gerado(fonte), { name: "ErroTranspilacao", message: mensagem });
 }
+
+// Transpila um arquivo .bnl.json e devolve o JSON gerado.
+export function json(fonte) {
+  return transpilar(fonte, { tipo: "json" });
+}
+
+// Confere que a transpilação do arquivo .bnl.json para com o erro do transpilador e a mensagem dada.
+export function assertErroJSON(fonte, mensagem) {
+  assert.throws(() => json(fonte), { name: "ErroTranspilacao", message: mensagem });
+}

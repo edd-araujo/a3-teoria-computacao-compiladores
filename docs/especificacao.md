@@ -86,13 +86,13 @@ Veja o [ADR 0001](adr/0001-subdialeto-json.md). Resumo:
 - serve dentro de programas (vira objetos e arrays do JavaScript) e sozinho em arquivos `.bnl.json` (vira um arquivo `.json` padrão);
 - as chaves de objeto são sempre strings entre aspas duplas;
 - dentro de programas, os valores podem ser expressões (`[x, y + 1]`); em arquivos `.bnl.json`, só valores fixos, como no JSON;
-- qualquer JSON válido, com `true`, `false` e `null` trocados pelos lexemas, é um arquivo `.bnl.json` válido.
+- qualquer JSON válido, com `true`, `false` e `null` trocados pelos lexemas e no máximo 300 níveis de listas e objetos um dentro do outro, é um arquivo `.bnl.json` válido; o que o JSON não aceita (o escape `\'`, caracteres de controle crus nas strings, `- 1` com espaço) também é erro no `.bnl.json`.
 
 ## Transpilador
 
 - Escrito em JavaScript, sem dependências externas.
 - Etapas feitas à mão: analisador léxico, analisador sintático descendente recursivo, árvore sintática abstrata (AST), verificações depois da análise sintática e gerador de código JavaScript.
-- Uso: `node baianol.js arquivo.bnl` gera `arquivo.js`; com `--rodar`, também executa o resultado no Node.js. Arquivos `.bnl.json` geram `.json`.
+- Uso: `node baianol.js arquivo.bnl` gera `arquivo.js`; com `--rodar`, também executa o resultado no Node.js. Arquivos `.bnl.json` geram `.json` (o `--rodar` só vale para `.bnl`).
 - **Todo programa aceito gera JavaScript que carrega sem erro de sintaxe.** O JavaScript gerado começa com `"use strict";`, para se comportar igual em qualquer pasta, e as verificações de [`docs/gramatica.md`](gramatica.md) recusam antes o que o modo estrito recusaria (declaração repetida, `abrir_o_gas` fora de repetição etc.).
 - Mensagens de erro em português, com o prefixo `Vixe!` (do Dicionário Baianês), linha e coluna. Ex.: `Vixe! Linha 3, coluna 7: esperava ";"`. Linhas e colunas começam em 1. `\n`, `\r\n` e `\r` sozinho contam, cada um, como uma quebra de linha, como no JavaScript.
 

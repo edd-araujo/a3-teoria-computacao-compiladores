@@ -102,7 +102,8 @@ const MAIOR_EXPRESSAO_CHAVE = Math.max(...[...LEXEMAS.keys()].map((l) => l.split
 // Próxima palavra na mesma linha, separada só por espaços ou tabs.
 const PROXIMA_PALAVRA = /[ \t]+[\p{L}_$][\p{L}\p{M}\p{N}_$]*/uy;
 
-export function analisarLexico(fonte) {
+// Com `comentarios: false` (arquivos .bnl.json), um comentário é erro.
+export function analisarLexico(fonte, { comentarios = true } = {}) {
   const tokens = [];
   // O BOM (U+FEFF) no início do arquivo é uma marca do arquivo, não do
   // programa: é pulado sem contar coluna, como o Node.js faz nos .js.
@@ -258,6 +259,8 @@ export function analisarLexico(fonte) {
 
     if (c === " " || c === "\t" || c === "\n" || c === "\r") {
       avancar();
+    } else if (c === "/" && (atual(1) === "/" || atual(1) === "*") && !comentarios) {
+      throw new ErroTranspilacao("comentários não valem em arquivo .bnl.json", pos);
     } else if (c === "/" && atual(1) === "/") {
       while (!fimDaLinha()) avancar();
     } else if (c === "/" && atual(1) === "*") {
