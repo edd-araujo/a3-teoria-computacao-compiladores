@@ -60,11 +60,13 @@ const ehPartePalavra = (c) => /^[\p{L}\p{M}\p{N}_$]$/u.test(c);
 
 const ehAscii = (c) => c.codePointAt(0) <= 0x7f;
 
-// Um caractere invisível (de formatação, espaço que não é o espaço comum ou de
-// controle) é mostrado pelo código, sem aspas (ex.: U+00A0); os outros, entre
-// aspas (ex.: "ç").
+// Caractere invisível: de formatação, espaço que não é o espaço comum ou de controle.
+const ehInvisivel = (c) => /^[\p{Cf}\p{Zs}\p{Cc}]$/u.test(c);
+
+// Um caractere invisível é mostrado pelo código, sem aspas (ex.: U+00A0); os
+// outros, entre aspas (ex.: "ç").
 function mostrarCaractere(caractere) {
-  if (!/^[\p{Cf}\p{Zs}\p{Cc}]$/u.test(caractere)) return JSON.stringify(caractere);
+  if (!ehInvisivel(caractere)) return JSON.stringify(caractere);
   const codigo = caractere.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
   return `U+${codigo}`;
 }
