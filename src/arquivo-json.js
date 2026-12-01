@@ -5,6 +5,7 @@
 // padrão formatado.
 import { ErroTranspilacao } from "./erro.js";
 import { LEXEMAS } from "./lexemas.js";
+import { codigoDoCaractere } from "./lexico.js";
 import { analisarExpressao } from "./sintatico.js";
 
 const RECUO = "  ";
@@ -128,9 +129,8 @@ function erroDaString(t) {
       }
       n++;
     } else if (caracteres[n].codePointAt(0) < 0x20) {
-      const codigo = caracteres[n].codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
       return new ErroTranspilacao(
-        `caractere de controle U+${codigo} cru dentro da string; no JSON, use um escape como "${BARRA}t"`,
+        `caractere de controle ${codigoDoCaractere(caracteres[n])} cru dentro da string; no JSON, use um escape como "${BARRA}t"`,
         pos,
       );
     }

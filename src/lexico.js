@@ -63,13 +63,17 @@ const ehAscii = (c) => c.codePointAt(0) <= 0x7f;
 // Caractere invisível: de formatação, espaço que não é o espaço comum ou de controle.
 const ehInvisivel = (c) => /^[\p{Cf}\p{Zs}\p{Cc}]$/u.test(c);
 
-// Um caractere invisível é mostrado pelo código, sem aspas (ex.: U+00A0); os
-// outros, entre aspas (ex.: "ç").
-function mostrarCaractere(caractere) {
-  if (!ehInvisivel(caractere)) return JSON.stringify(caractere);
+// Código do caractere nas mensagens de erro: 4 dígitos hexadecimais em
+// maiúsculas, ou mais fora do plano básico (ex.: U+00A0, U+E0001).
+export function codigoDoCaractere(caractere) {
   const codigo = caractere.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
   return `U+${codigo}`;
 }
+
+// Um caractere invisível é mostrado pelo código, sem aspas (ex.: U+00A0); os
+// outros, entre aspas (ex.: "ç").
+const mostrarCaractere = (caractere) =>
+  ehInvisivel(caractere) ? codigoDoCaractere(caractere) : JSON.stringify(caractere);
 
 const erroForaDoAscii = (caractere, pos) =>
   new ErroTranspilacao(
