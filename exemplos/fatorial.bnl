@@ -1,0 +1,17 @@
+// Exemplo de docs/lexemas.md: pergunta o nome e mostra os fatoriais de 0 a 2,
+// parando a repetição quando i chega em 3.
+por_vida nome = quesito("Qual seu nome? ");
+se_amostrar("Colé,", nome);
+
+armengue fatorial(n) {
+  se_ligue (n <= 1) {
+    receba 1;
+  } aonde {
+    receba n * fatorial(n - 1);
+  }
+}
+
+arrodear (bahea i = 0; i < 5; i++) {
+  se_ligue (i == 3) { abrir_o_gas; }
+  se_amostrar(i, fatorial(i));
+}

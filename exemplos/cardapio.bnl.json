@@ -1,0 +1,17 @@
+{
+  "barraca": "Acarajé da Esquina",
+  "aberta": rebocado,
+  "entrega": culhuda,
+  "observacao": vazio,
+  "itens": [
+    {
+      "nome": "acarajé",
+      "preco": 12.5,
+      "quente": rebocado,
+      "acompanhamentos": ["vatapá", "caruru", "camarão"]
+    },
+    { "nome": "abará", "preco": 11, "quente": rebocado, "acompanhamentos": [] },
+    { "nome": "cocada", "preco": 4, "quente": culhuda, "acompanhamentos": [] }
+  ],
+  "horario": { "abre": "16:00", "fecha": "21:00" }
+}

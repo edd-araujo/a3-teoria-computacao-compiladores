@@ -1,0 +1,6 @@
+Adivinhe o número de 1 a 100.
+Seu palpite: Vixe, isso não é um número de 1 a 100!
+Seu palpite: É menor que 50.
+Seu palpite: É maior que 10.
+Seu palpite: Vixe, isso não é um número de 1 a 100!
+Seu palpite: Rebocado! Você acertou em 3 tentativas.

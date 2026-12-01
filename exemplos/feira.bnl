@@ -1,0 +1,33 @@
+// Lista de compras da feira: cada item é um objeto, e a soma pula o que está em falta.
+por_vida feijao = {"produto": "feijão fradinho", "quantidade": 2, "unidade": "kg de", "preco": 9};
+por_vida camarao = {"produto": "camarão seco", "quantidade": 1, "unidade": "kg de", "preco": 80};
+por_vida dende = {"produto": "azeite de dendê", "quantidade": 1, "unidade": "litro de", "preco": 25};
+por_vida coentro = {"produto": "coentro", "quantidade": 3, "unidade": "molhos de", "preco": 2};
+
+por_vida sem_estoque = ["camarão seco"];
+por_vida feira = {"nome": "Feira de São Joaquim", "itens": [feijao, camarao, dende, coentro]};
+
+armengue subtotal(item) {
+  receba item.quantidade * item.preco;
+}
+
+bahea total = 0;
+bahea comprados = [];
+bahea faltando = [];
+
+se_amostrar(feira.nome);
+arrodear (bahea i = 0; i < feira.itens.length; i++) {
+  por_vida item = feira.itens[i];
+  se_ligue (sem_estoque.includes(item.produto)) {
+    faltando.push(item.produto);
+    deu_reverterio;
+  }
+  por_vida valor = subtotal(item);
+  se_amostrar("-", item.quantidade, item.unidade, item.produto + ": R$", valor);
+  total += valor;
+  comprados.push(item.produto);
+}
+
+se_amostrar("Em falta: " + faltando.join(", "));
+se_amostrar("Total: R$", total);
+se_amostrar("Itens comprados: " + comprados.join(", "));
