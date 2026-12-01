@@ -36,6 +36,7 @@ export function analisarExpressao(tokens) {
 // As regras da gramática sintática, todas sobre a mesma posição nos tokens.
 function analisador(tokens) {
   let atual = 0;
+  let usaQuesito = false;
 
   const token = () => tokens[atual];
   const ehSimbolo = (valor) => token().tipo === "simbolo" && token().valor === valor;
@@ -57,7 +58,7 @@ function analisador(tokens) {
   function programa() {
     const comandos = [];
     while (token().tipo !== "fim") comandos.push(comando());
-    return ast.programa(comandos);
+    return ast.programa(comandos, usaQuesito);
   }
 
   // Comando = Declaração ";" | Função | Se | ... | "receba" [ Expressão ] ";"
@@ -292,7 +293,7 @@ function analisador(tokens) {
   }
 
   // Primária = Número | String | "rebocado" | "culhuda" | "vazio" | Identificador
-  //          | Lista | Objeto | "(" Expressão ")" | ... ;
+  //          | "quesito" "(" Expressão ")" | Lista | Objeto | "(" Expressão ")" ;
   function primaria() {
     const t = token();
     if (t.tipo === "numero") return ast.numero(consumir().texto, t);
@@ -307,8 +308,25 @@ function analisador(tokens) {
       esperarSimbolo(")");
       return ast.agrupamento(dentro, t);
     }
+    if (ehLexema("quesito")) return quesito();
     if (t.tipo === "lexema") throw erroLexemaEmExpressao(t);
     throw new ErroTranspilacao("esperava uma expressão", t);
+  }
+
+  // Alternativa de Primária: "quesito" "(" Expressão ")" ; a pergunta é o único argumento.
+  function quesito() {
+    const lexema = consumir();
+    esperarSimbolo("(", '"quesito" precisa de parênteses: esperava "("');
+    if (ehSimbolo(")")) {
+      throw new ErroTranspilacao('"quesito" precisa de um argumento: a pergunta', token());
+    }
+    const pergunta = expressao();
+    if (ehSimbolo(",")) {
+      throw new ErroTranspilacao('"quesito" recebe um argumento só: a pergunta', token());
+    }
+    esperarSimbolo(")");
+    usaQuesito = true;
+    return ast.quesito(pergunta, lexema);
   }
 
   // Lista = "[" [ Expressão { "," Expressão } ] "]" ;

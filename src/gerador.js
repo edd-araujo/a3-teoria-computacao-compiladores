@@ -1,11 +1,13 @@
 // Gerador de código: percorre a AST e emite JavaScript indentado, seguindo a
 // tabela "Transpilação para JavaScript" de docs/gramatica.md.
 import { LEXEMAS } from "./lexemas.js";
+import { FUNCAO_QUESITO, NOME_QUESITO } from "./funcao-quesito.js";
 
 const RECUO = "  ";
 
 export function gerarJavaScript(programa) {
   const linhas = ['"use strict";'];
+  if (programa.usaQuesito) linhas.push("", FUNCAO_QUESITO);
   if (programa.comandos.length > 0) linhas.push("");
   for (const comando of programa.comandos) gerarComando(comando, 0, linhas);
   return linhas.join("\n") + "\n";
@@ -120,6 +122,8 @@ function gerarExpressao(expressao) {
       return LEXEMAS.get(expressao.lexema);
     case "Agrupamento":
       return `(${gerarExpressao(expressao.expressao)})`;
+    case "Quesito":
+      return `${NOME_QUESITO}(${gerarExpressao(expressao.pergunta)})`;
     case "Lista":
       return `[${expressao.itens.map(gerarExpressao).join(", ")}]`;
     case "Objeto": {
