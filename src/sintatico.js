@@ -11,13 +11,16 @@ const erroLexemaComoNome = (token) =>
     token,
   );
 
-const erroLexemaEmExpressao = (token) =>
-  new ErroTranspilacao(
-    token.valor === "se_amostrar"
-      ? '"se_amostrar" é um comando, não uma expressão'
-      : `"${token.valor}" não pode aparecer dentro de uma expressão`,
-    token,
-  );
+const ERRO_FUNCAO_ANONIMA =
+  'o baianol# não tem função anônima: o "armengue" precisa de um nome, como em "armengue soma(a, b) { ... }"';
+
+const erroLexemaEmExpressao = (token) => {
+  if (token.valor === "se_amostrar") {
+    return new ErroTranspilacao('"se_amostrar" é um comando, não uma expressão', token);
+  }
+  if (token.valor === "armengue") return new ErroTranspilacao(ERRO_FUNCAO_ANONIMA, token);
+  return new ErroTranspilacao(`"${token.valor}" não pode aparecer dentro de uma expressão`, token);
+};
 
 export function analisarSintatico(tokens) {
   return analisador(tokens).programa();
@@ -57,7 +60,8 @@ function analisador(tokens) {
     return ast.programa(comandos);
   }
 
-  // Comando = Declaração ";" | Se | ... | "se_amostrar" "(" [ Argumentos ] ")" ";"
+  // Comando = Declaração ";" | Função | Se | ... | "receba" [ Expressão ] ";"
+  //        | "se_amostrar" "(" [ Argumentos ] ")" ";"
   //        | Bloco | Expressão ";" | ... ;
   function comando() {
     if (ehLexema("se_amostrar")) {
@@ -65,6 +69,13 @@ function analisador(tokens) {
       const lista = chamada();
       esperarPontoEVirgula();
       return ast.seAmostrar(lista, lexema);
+    }
+    if (ehLexema("armengue")) return funcao();
+    if (ehLexema("receba")) {
+      const lexema = consumir();
+      const valor = ehSimbolo(";") ? null : expressao();
+      esperarPontoEVirgula();
+      return ast.receba(valor, lexema);
     }
     if (ehLexema("se_ligue")) return se();
     if (ehLexema("rame_rame")) return rameRame();
@@ -98,6 +109,19 @@ function analisador(tokens) {
     while (!ehSimbolo("}") && token().tipo !== "fim") comandos.push(comando());
     esperarSimbolo("}");
     return ast.bloco(comandos, abertura);
+  }
+
+  // Função = "armengue" Identificador "(" [ Parâmetros ] ")" Bloco ;
+  // Parâmetros = Identificador { "," Identificador } ;
+  function funcao() {
+    const lexema = consumir();
+    if (ehSimbolo("(")) throw new ErroTranspilacao(ERRO_FUNCAO_ANONIMA, lexema);
+    const nome = identificador();
+    esperarSimbolo("(");
+    const parametros = ehSimbolo(")") ? [] : separadosPorVirgula(identificador);
+    esperarSimbolo(")", parametros.length > 0 ? 'esperava "," ou ")"' : undefined);
+    const corpo = blocoDe('"armengue" precisa de um bloco entre { }');
+    return ast.funcao(nome, parametros, corpo, lexema);
   }
 
   // Se = "se_ligue" "(" Expressão ")" Bloco [ "aonde" ( Bloco | Se ) ] ;

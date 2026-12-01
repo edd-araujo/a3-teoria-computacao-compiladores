@@ -13,29 +13,49 @@ export function verificar(programa) {
 }
 
 // Um escopo guarda os nomes declarados nele, cada um com o lexema da
-// declaração ("bahea" ou "por_vida"), e se está dentro de uma repetição
-// (onde "abrir_o_gas" e "deu_reverterio" valem; por padrão, herda do pai). Como no JavaScript, um nome
-// declarado num bloco vale no bloco inteiro, inclusive antes da declaração:
-// por isso os nomes do bloco são juntados antes de verificar os comandos.
-function verificarEscopo(comandos, pai, emRepeticao) {
-  const escopo = novoEscopo(pai, emRepeticao);
+// declaração ("bahea", "por_vida", "armengue" ou "parametro"), se está dentro
+// de uma repetição (onde "abrir_o_gas" e "deu_reverterio" valem) e se está
+// dentro de um "armengue" (onde "receba" vale). Por padrão, herda as duas
+// marcas do pai; o corpo de um "armengue" começa fora de qualquer repetição.
+// Como no JavaScript, um nome declarado num bloco vale no bloco inteiro,
+// inclusive antes da declaração: por isso os nomes do bloco são juntados antes
+// de verificar os comandos. Os parâmetros de um "armengue" são declarados no
+// escopo do corpo dele.
+function verificarEscopo(comandos, pai, { emRepeticao, emFuncao, parametros = [] } = {}) {
+  const escopo = novoEscopo(pai, emRepeticao, emFuncao);
   for (const comando of comandos) {
     if (comando.tipo === "Declaracao") escopo.nomes.set(comando.nome.texto, comando.lexema);
+    if (comando.tipo === "Funcao") escopo.nomes.set(comando.nome.texto, "armengue");
   }
 
   const declarados = new Set();
+  for (const parametro of parametros) {
+    verificarDeclaracao({ nome: parametro }, declarados);
+    escopo.nomes.set(parametro.texto, "parametro");
+  }
   for (const comando of comandos) {
     if (comando.tipo === "Declaracao") {
       verificarDeclaracao(comando, declarados);
       if (comando.valor !== null) verificarExpressao(comando.valor, escopo);
+    } else if (comando.tipo === "Funcao") {
+      verificarDeclaracao(comando, declarados);
+      verificarEscopo(comando.corpo.comandos, escopo, {
+        emRepeticao: false,
+        emFuncao: true,
+        parametros: comando.parametros,
+      });
     } else {
       verificarComando(comando, escopo);
     }
   }
 }
 
-function novoEscopo(pai, emRepeticao = pai?.emRepeticao ?? false) {
-  return { pai, nomes: new Map(), emRepeticao };
+function novoEscopo(
+  pai,
+  emRepeticao = pai?.emRepeticao ?? false,
+  emFuncao = pai?.emFuncao ?? false,
+) {
+  return { pai, nomes: new Map(), emRepeticao, emFuncao };
 }
 
 function verificarDeclaracao({ nome }, declarados) {
@@ -75,9 +95,15 @@ function verificarComando(comando, escopo) {
         );
       }
       break;
+    case "Receba":
+      if (!escopo.emFuncao) {
+        throw new ErroTranspilacao('"receba" só vale dentro de um "armengue"', comando);
+      }
+      if (comando.valor !== null) verificarExpressao(comando.valor, escopo);
+      break;
     case "RameRame":
       verificarExpressao(comando.condicao, escopo);
-      verificarEscopo(comando.corpo.comandos, escopo, true);
+      verificarEscopo(comando.corpo.comandos, escopo, { emRepeticao: true });
       break;
     case "Arrodear":
       verificarArrodear(comando, escopo);
@@ -100,7 +126,7 @@ function verificarArrodear({ inicio, condicao, atualizacao, corpo }, escopo) {
   }
   if (condicao !== null) verificarExpressao(condicao, escopoDoArrodear);
   if (atualizacao !== null) verificarExpressao(atualizacao, escopoDoArrodear);
-  verificarEscopo(corpo.comandos, escopoDoArrodear, true);
+  verificarEscopo(corpo.comandos, escopoDoArrodear, { emRepeticao: true });
 }
 
 function verificarExpressao(expressao, escopo) {

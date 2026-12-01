@@ -47,6 +47,21 @@ function gerarComando(comando, nivel, linhas) {
         linhas,
       );
       break;
+    case "Funcao": {
+      const parametros = comando.parametros.map((parametro) => parametro.texto).join(", ");
+      gerarBloco(
+        `${recuo}${LEXEMAS.get("armengue")} ${comando.nome.texto}(${parametros}) `,
+        comando.corpo,
+        nivel,
+        linhas,
+      );
+      break;
+    }
+    case "Receba": {
+      const valor = comando.valor === null ? "" : ` ${gerarExpressao(comando.valor)}`;
+      linhas.push(`${recuo}${LEXEMAS.get("receba")}${valor};`);
+      break;
+    }
     case "ComandoExpressao":
       linhas.push(`${recuo}${gerarExpressao(comando.expressao)};`);
       break;
