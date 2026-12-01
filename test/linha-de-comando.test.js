@@ -1,21 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-
-const BAIANOL = join(import.meta.dirname, "..", "baianol.js");
-
-// Cria uma pasta temporária com os arquivos dados ({ caminho: conteúdo }).
-function pastaCom(arquivos) {
-  const pasta = mkdtempSync(join(tmpdir(), "baianol-"));
-  for (const [caminho, conteudo] of Object.entries(arquivos)) {
-    mkdirSync(join(pasta, caminho, ".."), { recursive: true });
-    writeFileSync(join(pasta, caminho), conteudo);
-  }
-  return pasta;
-}
+import { BAIANOL, pastaCom } from "./auxiliares.js";
 
 function rodar(pasta, comando, ...argumentos) {
   return spawnSync(process.execPath, [comando, ...argumentos], { cwd: pasta, encoding: "utf8" });

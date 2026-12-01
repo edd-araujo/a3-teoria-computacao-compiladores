@@ -139,6 +139,9 @@ function verificarExpressao(expressao, escopo) {
     case "Agrupamento":
       verificarExpressao(expressao.expressao, escopo);
       break;
+    case "Quesito":
+      verificarExpressao(expressao.pergunta, escopo);
+      break;
     case "Lista":
       for (const item of expressao.itens) verificarExpressao(item, escopo);
       break;

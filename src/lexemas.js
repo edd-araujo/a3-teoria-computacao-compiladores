@@ -17,3 +17,6 @@ export const LEXEMAS = new Map([
   ["culhuda", "false"],
   ["vazio", "null"],
 ]);
+
+// Prefixo dos nomes que o JavaScript gerado usa (ex.: a função auxiliar de quesito).
+export const PREFIXO_RESERVADO = "__baianol_";

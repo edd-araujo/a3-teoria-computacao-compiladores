@@ -1,6 +1,9 @@
 import vm from "node:vm";
 import assert from "node:assert/strict";
 import { format } from "node:util";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { transpilar } from "../src/transpilar.js";
 
 // Transpila um programa baianol# e devolve o JavaScript gerado.
@@ -30,4 +33,17 @@ export function json(fonte) {
 // Confere que a transpilação do arquivo .bnl.json para com o erro do transpilador e a mensagem dada.
 export function assertErroJSON(fonte, mensagem) {
   assert.throws(() => json(fonte), { name: "ErroTranspilacao", message: mensagem });
+}
+
+// Caminho da linha de comando do transpilador.
+export const BAIANOL = join(import.meta.dirname, "..", "baianol.js");
+
+// Cria uma pasta temporária com os arquivos dados ({ caminho: conteúdo }).
+export function pastaCom(arquivos) {
+  const pasta = mkdtempSync(join(tmpdir(), "baianol-"));
+  for (const [caminho, conteudo] of Object.entries(arquivos)) {
+    mkdirSync(join(pasta, caminho, ".."), { recursive: true });
+    writeFileSync(join(pasta, caminho), conteudo);
+  }
+  return pasta;
 }

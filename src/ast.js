@@ -1,8 +1,9 @@
 // Nós da árvore sintática abstrata (AST): objetos simples com o campo `tipo`
 // e a posição de origem (`linha` e `coluna`).
 
-export function programa(comandos) {
-  return { tipo: "Programa", comandos, linha: 1, coluna: 1 };
+// `usaQuesito` diz se o programa chama quesito (e precisa da função auxiliar).
+export function programa(comandos, usaQuesito) {
+  return { tipo: "Programa", comandos, usaQuesito, linha: 1, coluna: 1 };
 }
 
 export function seAmostrar(argumentos, { linha, coluna }) {
@@ -126,4 +127,9 @@ export function funcao(nome, parametros, corpo, { linha, coluna }) {
 // `receba valor;` ou `receba;` (valor null).
 export function receba(valor, { linha, coluna }) {
   return { tipo: "Receba", valor, linha, coluna };
+}
+
+// `quesito(pergunta)`.
+export function quesito(pergunta, { linha, coluna }) {
+  return { tipo: "Quesito", pergunta, linha, coluna };
 }

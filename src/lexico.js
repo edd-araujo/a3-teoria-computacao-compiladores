@@ -2,7 +2,7 @@
 // tipo, valor, texto original, linha e coluna (veja a gramática léxica em
 // docs/gramatica.md).
 import { ErroTranspilacao } from "./erro.js";
-import { LEXEMAS } from "./lexemas.js";
+import { LEXEMAS, PREFIXO_RESERVADO } from "./lexemas.js";
 
 // Operadores e pontuação, do mais longo para o mais curto (maior casamento).
 const SIMBOLOS = [
@@ -41,9 +41,6 @@ const RESERVADAS_JS = new Set([
 
 // Marca de "UTF-8 com BOM" que alguns editores salvam no início do arquivo.
 const BOM = "\uFEFF";
-
-// Prefixo dos nomes que o JavaScript gerado usa (ex.: a função auxiliar de quesito).
-const PREFIXO_RESERVADO = "__baianol_";
 
 // O lexema que faz o papel de cada palavra do JavaScript (ex.: "if" → "se_ligue").
 const LEXEMA_DO_JS = new Map(
