@@ -126,7 +126,7 @@ test("o BOM no início do arquivo é ignorado e não conta coluna", () => {
   assertErroJSON("\uFEFF[@]", 'Vixe! Linha 1, coluna 2: caractere "@" não pertence à linguagem');
   assertErroJSON(
     "[1]\uFEFF",
-    'Vixe! Linha 1, coluna 4: caractere "\uFEFF" fora do ASCII só pode aparecer dentro de strings e comentários',
+    "Vixe! Linha 1, coluna 4: caractere U+FEFF fora do ASCII só pode aparecer dentro de strings e comentários",
   );
 });
 
