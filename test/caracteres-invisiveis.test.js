@@ -1,5 +1,5 @@
 import { test } from "node:test";
-import { assertErro } from "./auxiliares.js";
+import { assertErro, assertErroJSON } from "./auxiliares.js";
 
 const FORA_DO_ASCII = "fora do ASCII só pode aparecer dentro de strings e comentários";
 
@@ -51,4 +51,9 @@ test("TAB e quebras de linha continuam sendo espaço em branco", () => {
     "se_amostrar(1);\t\r\n\r\n@",
     'Vixe! Linha 3, coluna 1: caractere "@" não pertence à linguagem',
   );
+});
+
+test("em arquivo .bnl.json, caractere invisível fora de strings também aparece pelo código", () => {
+  assertErroJSON("[1,\u{A0}2]", `Vixe! Linha 1, coluna 4: caractere U+00A0 ${FORA_DO_ASCII}`);
+  assertErroJSON("[1]\u{7F}", "Vixe! Linha 1, coluna 4: caractere U+007F não pertence à linguagem");
 });
