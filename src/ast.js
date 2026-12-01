@@ -117,3 +117,13 @@ export function objeto(pares, { linha, coluna }) {
 export function par(chave, nome, valor) {
   return { tipo: "Par", chave, nome, valor, linha: chave.linha, coluna: chave.coluna };
 }
+
+// `armengue nome(parametros) { corpo }`: `nome` e cada parâmetro são nós Nome.
+export function funcao(nome, parametros, corpo, { linha, coluna }) {
+  return { tipo: "Funcao", nome, parametros, corpo, linha, coluna };
+}
+
+// `receba valor;` ou `receba;` (valor null).
+export function receba(valor, { linha, coluna }) {
+  return { tipo: "Receba", valor, linha, coluna };
+}
