@@ -23,10 +23,12 @@ for (const programa of programas) {
   const nome = programa.slice(0, -".bnl".length);
 
   test(`o exemplo ${programa} transpila, executa e mostra a saída esperada`, () => {
-    const pasta = pastaCom({ [programa]: lerExemplo(programa) });
-    const entrada = existsSync(join(EXEMPLOS, `${nome}.entrada.txt`))
-      ? lerExemplo(`${nome}.entrada.txt`)
-      : "";
+    const fonte = lerExemplo(programa);
+    const temEntrada = existsSync(join(EXEMPLOS, `${nome}.entrada.txt`));
+    // Um exemplo que usa quesito precisa de entrada fixa para a saída ser sempre a mesma.
+    assert.ok(temEntrada || !fonte.includes("quesito("), `falta ${nome}.entrada.txt`);
+    const entrada = temEntrada ? lerExemplo(`${nome}.entrada.txt`) : "";
+    const pasta = pastaCom({ [programa]: fonte });
     const execucao = spawnSync(process.execPath, [BAIANOL, programa, "--rodar"], {
       cwd: pasta,
       input: entrada,
