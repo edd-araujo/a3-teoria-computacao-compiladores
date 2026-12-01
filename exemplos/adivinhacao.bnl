@@ -1,0 +1,31 @@
+// Jogo de adivinhação: repete a pergunta até o usuário acertar o número secreto.
+// Palpites que não são números de 1 a 100 não contam como tentativa.
+por_vida secreto = 42;
+bahea tentativas = 0;
+bahea acertou = culhuda;
+
+se_amostrar("Adivinhe o número de 1 a 100.");
+
+rame_rame (!acertou) {
+  por_vida resposta = quesito("Seu palpite: ");
+  se_ligue (resposta === vazio) {
+    se_amostrar("A entrada acabou. O número era", secreto);
+    abrir_o_gas;
+  }
+
+  por_vida palpite = Number(resposta);
+  se_ligue (!Number.isInteger(palpite) || palpite < 1 || palpite > 100) {
+    se_amostrar("Vixe, isso não é um número de 1 a 100!");
+    deu_reverterio;
+  }
+
+  tentativas++;
+  se_ligue (palpite > secreto) {
+    se_amostrar("É menor que " + palpite + ".");
+  } aonde se_ligue (palpite < secreto) {
+    se_amostrar("É maior que " + palpite + ".");
+  } aonde {
+    se_amostrar("Rebocado! Você acertou em " + tentativas + " tentativas.");
+    acertou = rebocado;
+  }
+}

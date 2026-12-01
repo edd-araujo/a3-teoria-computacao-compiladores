@@ -4,3 +4,8 @@ dist/
 .DS_Store
 *.log
 .env
+
+# Arquivos gerados pelo transpilador ao rodar os exemplos no lugar
+exemplos/*.js
+exemplos/*.json
+!exemplos/*.bnl.json

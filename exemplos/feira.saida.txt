@@ -1,0 +1,7 @@
+Feira de São Joaquim
+- 2 kg de feijão fradinho: R$ 18
+- 1 litro de azeite de dendê: R$ 25
+- 3 molhos de coentro: R$ 6
+Em falta: camarão seco
+Total: R$ 49
+Itens comprados: [ 'feijão fradinho', 'azeite de dendê', 'coentro' ]
