@@ -140,6 +140,14 @@ npm ci
 npm test
 ```
 
+A CI também roda o ESLint e o Prettier. Para conferir antes de abrir um pull request:
+
+```sh
+npm run lint           # ESLint
+npm run format:check   # confere a formatação
+npm run format         # corrige a formatação
+```
+
 ## Status
 
 - [x] Especificação da linguagem, lexemas e gramática
