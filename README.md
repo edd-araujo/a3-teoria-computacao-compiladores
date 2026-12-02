@@ -60,6 +60,32 @@ arrodear (bahea i = 0; i < 5; i++) {
 }
 ```
 
+O transpilador gera este JavaScript (a função auxiliar `__baianol_quesito`, que lê uma linha da entrada padrão, fica no topo do arquivo e foi omitida aqui):
+
+```js
+"use strict";
+
+const __baianol_quesito = (function criarQuesito() {
+  // ...
+})();
+
+const nome = __baianol_quesito("Qual seu nome? ");
+console.log("Colé,", nome);
+function fatorial(n) {
+  if (n <= 1) {
+    return 1;
+  } else {
+    return n * fatorial(n - 1);
+  }
+}
+for (let i = 0; i < 5; i++) {
+  if (i == 3) {
+    break;
+  }
+  console.log(i, fatorial(i));
+}
+```
+
 ## A linguagem
 
 - A estrutura é a do JavaScript: blocos entre `{ }`, comandos terminados em `;` e os mesmos operadores, com a mesma precedência.
