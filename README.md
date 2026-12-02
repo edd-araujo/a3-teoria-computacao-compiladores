@@ -80,9 +80,7 @@ arrodear (bahea i = 0; i < 5; i++) {
 
 ## Uso
 
-> O transpilador ainda está em desenvolvimento. Os comandos abaixo descrevem o uso planejado.
-
-Requer o [Node.js](https://nodejs.org/). O transpilador não tem dependências externas.
+Requer o [Node.js](https://nodejs.org/) 24 ou mais novo. O transpilador não tem dependências externas.
 
 ```sh
 # Gera programa.js a partir de programa.bnl
@@ -101,12 +99,25 @@ Os erros saem em português, com o prefixo `Vixe!`, linha e coluna:
 Vixe! Linha 3, coluna 7: esperava ";"
 ```
 
+A pasta [`exemplos/`](exemplos/) tem programas prontos para rodar, com a saída esperada de cada um:
+
+```sh
+node baianol.js exemplos/feira.bnl --rodar
+```
+
+Para rodar os testes, instale as dependências de desenvolvimento e use o `npm test`:
+
+```sh
+npm ci
+npm test
+```
+
 ## Status
 
 - [x] Especificação da linguagem, lexemas e gramática
-- [ ] Analisador léxico
-- [ ] Analisador sintático e AST
-- [ ] Gerador de código JavaScript
-- [ ] Subdialeto JSON (`.bnl.json`)
-- [ ] 3 programas de demonstração
+- [x] Analisador léxico
+- [x] Analisador sintático e AST
+- [x] Gerador de código JavaScript
+- [x] Subdialeto JSON (`.bnl.json`)
+- [x] 3 programas de demonstração
 - [ ] Relatório
