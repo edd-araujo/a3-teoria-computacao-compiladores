@@ -92,6 +92,8 @@ for (let i = 0; i < 5; i++) {
 - O dialeto soteropolitano aparece nos lexemas, todos tirados do [Dicionário Baianês](https://acarajeedeliciasdabahia.com.br/dicionario-baianes/) e escolhidos pelo significado (ex.: `rame_rame`, de "Rame-rame", "coisa repetitiva", vira o `while`).
 - Os lexemas são escritos em minúsculas, sem acentos e com `_` no lugar dos espaços e hífens (ex.: "Abrir o Gás" → `abrir_o_gas`).
 - As palavras reservadas do JavaScript (`if`, `function`, `let` etc.) não são aceitas no código-fonte.
+- Os valores são números, strings (entre aspas simples ou duplas), booleanos, nulo, listas e objetos. Os comentários são os do JavaScript: de linha (`//`) e de bloco (`/* */`).
+- A biblioteca padrão é a do JavaScript: `Number`, `Math.floor`, `lista.push`, `texto.length` etc. funcionam como nomes comuns.
 - O subdialeto JSON escreve objetos e listas com a pontuação do JSON, trocando `true`, `false` e `null` por `rebocado`, `culhuda` e `vazio`. Serve dentro dos programas e sozinho em arquivos `.bnl.json`.
 
 | baianol#                                | JavaScript                         |
