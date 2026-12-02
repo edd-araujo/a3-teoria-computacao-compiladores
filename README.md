@@ -10,6 +10,7 @@ Transpilador da linguagem **baianol#** para JavaScript. O baianol# é uma lingua
 - [Exemplo](#exemplo)
 - [A linguagem](#a-linguagem)
 - [Uso](#uso)
+- [Documentação](#documentação)
 - [Status](#status)
 
 ## Informações acadêmicas
@@ -60,12 +61,40 @@ arrodear (bahea i = 0; i < 5; i++) {
 }
 ```
 
+O transpilador gera este JavaScript (a função auxiliar `__baianol_quesito`, que lê uma linha da entrada padrão, fica no topo do arquivo e foi omitida aqui):
+
+```js
+"use strict";
+
+const __baianol_quesito = (function criarQuesito() {
+  // ...
+})();
+
+const nome = __baianol_quesito("Qual seu nome? ");
+console.log("Colé,", nome);
+function fatorial(n) {
+  if (n <= 1) {
+    return 1;
+  } else {
+    return n * fatorial(n - 1);
+  }
+}
+for (let i = 0; i < 5; i++) {
+  if (i == 3) {
+    break;
+  }
+  console.log(i, fatorial(i));
+}
+```
+
 ## A linguagem
 
 - A estrutura é a do JavaScript: blocos entre `{ }`, comandos terminados em `;` e os mesmos operadores, com a mesma precedência.
 - O dialeto soteropolitano aparece nos lexemas, todos tirados do [Dicionário Baianês](https://acarajeedeliciasdabahia.com.br/dicionario-baianes/) e escolhidos pelo significado (ex.: `rame_rame`, de "Rame-rame", "coisa repetitiva", vira o `while`).
 - Os lexemas são escritos em minúsculas, sem acentos e com `_` no lugar dos espaços e hífens (ex.: "Abrir o Gás" → `abrir_o_gas`).
 - As palavras reservadas do JavaScript (`if`, `function`, `let` etc.) não são aceitas no código-fonte.
+- Os valores são números, strings (entre aspas simples ou duplas), booleanos, nulo, listas e objetos. Os comentários são os do JavaScript: de linha (`//`) e de bloco (`/* */`).
+- A biblioteca padrão é a do JavaScript: `Number`, `Math.floor`, `lista.push`, `texto.length` etc. funcionam como nomes comuns.
 - O subdialeto JSON escreve objetos e listas com a pontuação do JSON, trocando `true`, `false` e `null` por `rebocado`, `culhuda` e `vazio`. Serve dentro dos programas e sozinho em arquivos `.bnl.json`.
 
 | baianol#                                | JavaScript                         |
@@ -112,6 +141,24 @@ npm ci
 npm test
 ```
 
+A CI também roda o ESLint e o Prettier. Para conferir antes de abrir um pull request:
+
+```sh
+npm run lint           # ESLint
+npm run format:check   # confere a formatação
+npm run format         # corrige a formatação
+```
+
+## Documentação
+
+- [Relatório](docs/relatorio.md) ([PDF](docs/relatorio.pdf)): integrantes e tarefas, descrição do transpilador, lexemas, gramática e os 3 programas de demonstração com as transpilações.
+- [Especificação](docs/especificacao.md): recursos da linguagem, regras de escrita e comportamento do transpilador.
+- [Lexemas](docs/lexemas.md): cada lexema, o verbete do Dicionário Baianês de onde saiu e o JavaScript que gera.
+- [Gramática](docs/gramatica.md): regras gramaticais do baianol# e do subdialeto JSON.
+- [Glossário](GLOSSARY.md): os termos usados no projeto.
+- [ADRs](docs/adr/): as decisões de projeto mais difíceis de reverter.
+- [Pesquisa do Dicionário Baianês](docs/pesquisa/dicionario-baianes.md): os verbetes considerados na escolha dos lexemas.
+
 ## Status
 
 - [x] Especificação da linguagem, lexemas e gramática
@@ -120,4 +167,4 @@ npm test
 - [x] Gerador de código JavaScript
 - [x] Subdialeto JSON (`.bnl.json`)
 - [x] 3 programas de demonstração
-- [ ] Relatório
+- [x] [Relatório](docs/relatorio.md)
