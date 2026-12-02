@@ -1,6 +1,6 @@
 # Programas de exemplo
 
-Programas em baianol# que, juntos, cobrem os recursos da linguagem. É daqui que saem os 3 programas de demonstração do relatório (a escolha ainda está em aberto em [`docs/especificacao.md`](../docs/especificacao.md#em-aberto)).
+Programas em baianol# que, juntos, cobrem os recursos da linguagem. Os 3 programas `.bnl` são os programas de demonstração do relatório (veja [`docs/especificacao.md`](../docs/especificacao.md#programas-de-demonstração)).
 
 Cada `exemplo.bnl` tem a saída esperada em `exemplo.saida.txt` e, quando usa `quesito`, a entrada fixa em `exemplo.entrada.txt`. O teste `test/exemplos.test.js` transpila e executa cada programa e compara a saída com a esperada.
 
