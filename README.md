@@ -10,6 +10,7 @@ Transpilador da linguagem **baianol#** para JavaScript. O baianol# é uma lingua
 - [Exemplo](#exemplo)
 - [A linguagem](#a-linguagem)
 - [Uso](#uso)
+- [Documentação](#documentação)
 - [Status](#status)
 
 ## Informações acadêmicas
@@ -148,6 +149,16 @@ npm run format:check   # confere a formatação
 npm run format         # corrige a formatação
 ```
 
+## Documentação
+
+- [Relatório](docs/relatorio.md) ([PDF](docs/relatorio.pdf)): integrantes e tarefas, descrição do transpilador, lexemas, gramática e os 3 programas de demonstração com as transpilações.
+- [Especificação](docs/especificacao.md): recursos da linguagem, regras de escrita e comportamento do transpilador.
+- [Lexemas](docs/lexemas.md): cada lexema, o verbete do Dicionário Baianês de onde saiu e o JavaScript que gera.
+- [Gramática](docs/gramatica.md): regras gramaticais do baianol# e do subdialeto JSON.
+- [Glossário](GLOSSARY.md): os termos usados no projeto.
+- [ADRs](docs/adr/): as decisões de projeto mais difíceis de reverter.
+- [Pesquisa do Dicionário Baianês](docs/pesquisa/dicionario-baianes.md): os verbetes considerados na escolha dos lexemas.
+
 ## Status
 
 - [x] Especificação da linguagem, lexemas e gramática
@@ -156,4 +167,4 @@ npm run format         # corrige a formatação
 - [x] Gerador de código JavaScript
 - [x] Subdialeto JSON (`.bnl.json`)
 - [x] 3 programas de demonstração
-- [ ] Relatório
+- [x] [Relatório](docs/relatorio.md)
