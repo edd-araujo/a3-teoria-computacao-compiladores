@@ -97,6 +97,12 @@ Veja o [ADR 0001](adr/0001-subdialeto-json.md). Resumo:
 - Mensagens de erro em português, com o prefixo `Vixe!` (do Dicionário Baianês), linha e coluna. Ex.: `Vixe! Linha 3, coluna 7: esperava ";"`. Linhas e colunas começam em 1. `\n`, `\r\n` e `\r` sozinho contam, cada um, como uma quebra de linha, como no JavaScript.
 - Num erro de caractere (`fora do ASCII só pode aparecer...` ou `não pertence à linguagem`), um caractere invisível aparece pelo código, sem aspas: `Vixe! Linha 1, coluna 16: caractere U+00A0 fora do ASCII só pode aparecer dentro de strings e comentários`. Contam como invisíveis os caracteres de formatação (`\p{Cf}`, como U+200B e U+FEFF), os espaços que não são o espaço comum (`\p{Zs}`, como U+00A0) e os caracteres de controle (`\p{Cc}`, inclusive os do ASCII, como U+0007 e U+007F). O código tem 4 dígitos hexadecimais em maiúsculas, ou mais fora do plano básico (`U+E0001`). Os outros caracteres aparecem entre aspas (`caractere "ç"`). Esses caracteres costumam chegar ao copiar código de um PDF, de slides ou de uma página web.
 
-## Em aberto
+## Programas de demonstração
 
-- Os 3 programas de demonstração que vão no relatório (a decidir com a equipe).
+Os 3 programas em baianol# que vão no relatório, com as transpilações em JavaScript, são os de [`exemplos/`](../exemplos/):
+
+- `exemplos/fatorial.bnl`;
+- `exemplos/adivinhacao.bnl`;
+- `exemplos/feira.bnl`.
+
+Juntos, eles cobrem os recursos da linguagem. O `exemplos/cardapio.bnl.json` mostra o subdialeto JSON em arquivo.
